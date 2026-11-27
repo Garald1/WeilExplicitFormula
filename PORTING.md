@@ -1,6 +1,6 @@
 # Porting notes
 
-Source: branch `mv-lemma-12-14` of `Garald1/mathlib-at-ICERM26` at `8c7a1596` (Lean v4.30.0-rc2).
+Source: branch `mv-lemma-12-14` of `Garald1/mathlib-at-ICERM26` at `e62f9988` (Lean v4.30.0-rc2); first port at `8c7a1596`.
 Target: Lean v4.34.0-rc2, Mathlib `71a80585ee495fc24472fd0eaffc89d94e4fd8d6` (IEANTN's pins), and
 `Garald1/RiemannStieltjes` at `8a936560`.
 
@@ -10,7 +10,13 @@ unchanged. The `DivergenceTheorem` fixes of `mv-lemma-12-14` are not ported.
 
 - `Gamma/{DigammaSeries,DigammaFourier}`, `Stieltjes/{VariationBounds,DigammaPairing,FourierIntegral}`
   were ported inside `RiemannStieltjes` first (see its `PORTING.md`, items 1 and 4 to 7) and moved here.
-- The eleven `NumberTheory/WeilExplicitFormula/*` files (verbatim in the first commit):
+- The `NumberTheory/WeilExplicitFormula/*` files (verbatim in the first commit, and for
+  `Landau`, `GoodHeights`, `Hypotheses`, `Main` and the new `ZeroCount` in a later one):
+  - `variationOnFromTo` now lives in `Mathlib.Topology.EMetricSpace.VariationOnFromTo` (import added).
+  - `MonotoneOn.boundedVariationOn` → the library's `MonotoneOn.boundedVariationOn_Icc`;
+    `MonotoneOn.eVariationOn_eq` and `eVariationOn_id_Icc` lost the hypothesis `u ≤ v`.
+  - `Finset.prod_le_prod` (nonnegative factors) → `Finset.prod_le_prod₀`; `logDeriv_prod` for
+    `fun w ↦ ∏ ...` → `logDeriv_fun_prod`.
   - Mathlib's `logDeriv_mul` is now stated for `f * g`; `ZetaLogDeriv`, `Xi` and `Rectangle` each get a
     private `logDeriv_fun_mul'` for `fun z ↦ f z * g z`, and use it.
   - `ContinuousOn.smul` and `AEStronglyMeasurable.smul` are now stated for `f • g`; the lambda forms

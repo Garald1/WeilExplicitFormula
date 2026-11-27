@@ -302,7 +302,7 @@ theorem exists_norm_logDeriv_sub_sum_le {f : ℂ → ℂ} {c : ℂ} {r R R₀ M 
     rw [hfg c (hR₁U c hc0), norm_mul, norm_mul, mul_comm]
     gcongr
     simp only [hQ, norm_prod, norm_pow]
-    refine Finset.prod_le_prod (fun u _ ↦ by positivity) fun u hu ↦ ?_
+    refine Finset.prod_le_prod₀ (fun u _ ↦ by positivity) fun u hu ↦ ?_
     gcongr
     have hBc : ‖B u c‖ = R₁ := by
       simp only [hB, sub_self, mul_zero, sub_zero, norm_div, norm_pow, Complex.norm_real,
@@ -326,7 +326,7 @@ theorem exists_norm_logDeriv_sub_sum_le {f : ℂ → ℂ} {c : ℂ} {r R R₀ M 
       have hG' : HasDerivAt G (deriv G z) z := (hGA z (hR₁U z hz')).differentiableAt.hasDerivAt
       have hE : HasDerivAt (fun z ↦ Complex.exp (-h z)) (Complex.exp (-h z) * -logDeriv G z) z :=
         (hhd z hz).neg.cexp
-      convert hG'.mul hE using 1
+      convert! hG'.mul hE using 1
       rw [logDeriv_apply]
       field_simp [hGne z hz']
       ring
@@ -441,7 +441,7 @@ theorem exists_norm_logDeriv_sub_sum_le {f : ℂ → ℂ} {c : ℂ} {r R R₀ M 
     Differentiable.fun_finsetProd fun u _ ↦ (differentiable_id.sub_const u).pow _
   have hlogP : logDeriv P z = ∑ u ∈ S, (m u : ℂ) / (z - u) := by
     have h1 : logDeriv P z = ∑ u ∈ S, logDeriv (fun w ↦ (w - u) ^ m u) z :=
-      logDeriv_prod (f := fun u w ↦ (w - u) ^ m u) (fun u hu ↦ pow_ne_zero _ (hzu u hu))
+      logDeriv_fun_prod (f := fun u w ↦ (w - u) ^ m u) (fun u hu ↦ pow_ne_zero _ (hzu u hu))
         (fun u _ ↦ by fun_prop)
     rw [h1]
     refine Finset.sum_congr rfl fun u _ ↦ ?_
@@ -467,7 +467,7 @@ theorem exists_norm_logDeriv_sub_sum_le {f : ℂ → ℂ} {c : ℂ} {r R R₀ M 
     field_simp
   have hlogQ : logDeriv Q z = ∑ u ∈ S, (m u : ℂ) * logDeriv (B u) z := by
     have h1 : logDeriv Q z = ∑ u ∈ S, logDeriv (fun w ↦ B u w ^ m u) z :=
-      logDeriv_prod (f := fun u w ↦ B u w ^ m u) (fun u hu ↦ pow_ne_zero _ (hBne u hu z hzR₁))
+      logDeriv_fun_prod (f := fun u w ↦ B u w ^ m u) (fun u hu ↦ pow_ne_zero _ (hBne u hu z hzR₁))
         (fun u _ ↦ ((hBd u).pow _) z)
     rw [h1]
     exact Finset.sum_congr rfl fun u _ ↦ logDeriv_fun_pow (f := B u) ((hBd u) z) (m u)

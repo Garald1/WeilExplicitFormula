@@ -6,6 +6,7 @@ Authors: Harald Helfgott
 -/
 module
 
+public import Mathlib.Topology.EMetricSpace.VariationOnFromTo
 public import RiemannStieltjes.Analysis.BoxIntegral.Stieltjes.Basic
 public import RiemannStieltjes.Analysis.BoxIntegral.Stieltjes.IntegrationByParts
 public import WeilExplicitFormula.Analysis.BoxIntegral.Stieltjes.VariationBounds
@@ -54,7 +55,7 @@ variable {f V : ℝ → ℝ} {u v m M : ℝ}
 theorem stieltjesIntegrable_of_monotoneOn (huv : u ≤ v) (hf : ContinuousOn f (Icc u v))
     (hV : MonotoneOn V (Icc u v)) : StieltjesIntegrable u v (mul ℝ ℝ) f V :=
   StieltjesIntegrable.of_continuousOn_of_boundedVariationOn (by rwa [uIcc_of_le huv])
-    (by rw [uIcc_of_le huv]; exact hV.boundedVariationOn)
+    (by rw [uIcc_of_le huv]; exact hV.boundedVariationOn_Icc)
 
 /-- For `V` nondecreasing on `[u, v]` and `f` continuous with `0 ≤ m ≤ f ≤ M` there,
 `m (V v - V u) ≤ ∫_u^v f dV ≤ M (V v - V u)`. -/
@@ -66,10 +67,10 @@ theorem stieltjesIntegral_mem_Icc_of_monotoneOn (huv : u ≤ v) (hf : Continuous
   have hu : u ∈ Icc u v := left_mem_Icc.2 huv
   have hv : v ∈ Icc u v := right_mem_Icc.2 huv
   have hVbv : BoundedVariationOn V (uIcc u v) := by
-    rw [uIcc_of_le huv]; exact hV.boundedVariationOn
+    rw [uIcc_of_le huv]; exact hV.boundedVariationOn_Icc
   have hΔ : 0 ≤ V v - V u := sub_nonneg.2 (hV hu hv huv)
   have hvar : (eVariationOn V (Icc u v)).toReal = V v - V u := by
-    have := hV.eVariationOn_eq huv hu hv
+    have := hV.eVariationOn_eq hu hv
     rw [inter_self] at this
     rw [this, ENNReal.toReal_ofReal hΔ]
   have hint := (stieltjesIntegrable_of_monotoneOn huv hf hV).hasStieltjesIntegral
@@ -163,7 +164,7 @@ theorem eVariationOn_exp_mul_abs_le {c K u v : ℝ} (huv : u ≤ v)
             (abs_nonneg c)) (Real.exp_pos K).le
       _ = |c| * Real.exp K * |x - y| := by ring
   have h := hL.comp_eVariationOn_le (g := id) (s := Icc u v) (mapsTo_id _)
-  rw [eVariationOn_id_Icc huv, Function.comp_id] at h
+  rw [eVariationOn_id_Icc u v, Function.comp_id] at h
   refine h.trans (le_of_eq ?_)
   rw [ENNReal.ofReal_mul (by positivity)]
   rfl
