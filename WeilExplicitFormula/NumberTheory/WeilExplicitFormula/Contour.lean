@@ -376,7 +376,7 @@ theorem IsTestFunction.circleIntegral_gammaIntegrand (hF : IsTestFunction F δ�
     simp only [gammaIntegrand, gammaFactor, hφ, hh, smul_eq_mul, one_div]
     ring
   have hi1 : CircleIntegrable (fun s ↦ (s - 1)⁻¹ • φ s) 1 r := by
-    refine ContinuousOn.circleIntegrable hr.le (ContinuousOn.smul ?_ ?_)
+    refine ContinuousOn.circleIntegrable hr.le (ContinuousOn.fun_smul ?_ ?_)
     · refine ContinuousOn.inv₀ (continuousOn_id.sub continuousOn_const) fun s hs h' ↦ ?_
       rw [mem_sphere, dist_eq_norm, h', norm_zero] at hs
       exact hr.ne hs

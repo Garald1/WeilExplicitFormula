@@ -493,8 +493,8 @@ theorem IsTestFunction.of_lipschitzWith {K : NNReal} (hL : LipschitzWith K F)
   · -- normalized
     intro x
     have h := hL.continuous.tendsto x
-    rw [leftLim_eq_of_tendsto (NeBot.ne inferInstance) (h.mono_left nhdsWithin_le_nhds),
-      rightLim_eq_of_tendsto (NeBot.ne inferInstance) (h.mono_left nhdsWithin_le_nhds)]
+    rw [leftLim_eq_of_tendsto (h.mono_left nhdsWithin_le_nhds),
+      rightLim_eq_of_tendsto (h.mono_left nhdsWithin_le_nhds)]
     ring
   · -- `F(x) + F(-x) - 2F(0) = O(x)`
     refine Asymptotics.IsBigO.of_bound (2 * K) (Eventually.of_forall fun x ↦ ?_)

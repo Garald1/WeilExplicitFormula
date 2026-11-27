@@ -122,7 +122,7 @@ theorem IsTestFunction.fourier_symmPart (hF : IsTestFunction F δ₀) (t : ℝ) 
 theorem IsTestFunction.symmPart_zero (hF : IsTestFunction F δ₀) :
     symmPart F 0 = (rightLim (symmPart F) 0 + leftLim (symmPart F) 0) / 2 := by
   have h : Tendsto (fun x ↦ symmPart F x - symmPart F 0) (𝓝 0) (𝓝 0) :=
-    hF.isBigO_symmPart.trans_tendsto (by simpa using (continuous_id (X := ℝ)).tendsto 0)
+    hF.isBigO_symmPart.trans_tendsto (tendsto_id (x := 𝓝 (0 : ℝ)))
   have h' : Tendsto (symmPart F) (𝓝 0) (𝓝 (symmPart F 0)) := by
     have := h.add_const (symmPart F 0)
     simpa using this

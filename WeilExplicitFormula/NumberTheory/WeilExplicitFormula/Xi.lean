@@ -56,6 +56,12 @@ namespace WeilExplicitFormula
 
 /-! ### `ξ` -/
 
+/-- `logDeriv_mul` for `fun z ↦ f z * g z` (Mathlib now states it for `f * g`). -/
+private theorem logDeriv_fun_mul' {f g : ℂ → ℂ} (x : ℂ) (hf : f x ≠ 0) (hg : g x ≠ 0)
+    (hdf : DifferentiableAt ℂ f x) (hdg : DifferentiableAt ℂ g x) :
+    logDeriv (fun z ↦ f z * g z) x = logDeriv f x + logDeriv g x :=
+  logDeriv_mul x hf hg hdf hdg
+
 /-- Riemann's `ξ(s) = ½ s (s-1) π^{-s/2} Γ(s/2) ζ(s)` (Montgomery–Vaughan (10.5)), written with
 Mathlib's entire function `completedRiemannZeta₀`, so that it is visibly entire. -/
 def riemannXi (s : ℂ) : ℂ := (s * (s - 1) * completedRiemannZeta₀ s + 1) / 2
@@ -197,7 +203,7 @@ theorem logDeriv_Gammaℝ {s : ℂ} (hs : 0 < s.re) :
       simpa using ((hasDerivAt_id' s).neg.div_const 2)
     exact this.const_cpow (Or.inl hπ)
   have hc0 : (π : ℂ) ^ (-s / 2) ≠ 0 := cpow_ne_zero_iff.2 (Or.inl hπ)
-  rw [h3, logDeriv_mul s hc0
+  rw [h3, logDeriv_fun_mul' s hc0
       (show (Complex.Gamma ∘ fun u : ℂ ↦ u / 2) s ≠ 0 from Complex.Gamma_ne_zero hG)
       hd1.differentiableAt
       ((differentiableAt_Gamma _ hG).comp s (by fun_prop)),
@@ -224,10 +230,10 @@ theorem logDeriv_riemannXi {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) (hz : riema
       ((hasDerivAt_id' s).mul ((hasDerivAt_id' s).sub_const 1)).div_const 2
     rw [logDeriv_apply, hd.deriv]
     field_simp
-  rw [hlog, logDeriv_mul (f := fun u ↦ u * (u - 1) / 2 * Gammaℝ u) s
+  rw [hlog, logDeriv_fun_mul' (f := fun u ↦ u * (u - 1) / 2 * Gammaℝ u) s
       (mul_ne_zero hp0 (Gammaℝ_ne_zero_of_re_pos hs)) hz
       (hpd.mul (differentiableAt_Gammaℝ hs)) (differentiableAt_riemannZeta hs1),
-    logDeriv_mul (f := fun u : ℂ ↦ u * (u - 1) / 2) s hp0 (Gammaℝ_ne_zero_of_re_pos hs) hpd
+    logDeriv_fun_mul' (f := fun u : ℂ ↦ u * (u - 1) / 2) s hp0 (Gammaℝ_ne_zero_of_re_pos hs) hpd
       (differentiableAt_Gammaℝ hs), hpoly, logDeriv_Gammaℝ hs]
   ring
 

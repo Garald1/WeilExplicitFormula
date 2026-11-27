@@ -340,7 +340,7 @@ theorem IsTestFunction.tendsto_mainTerm (hF : IsTestFunction F δ₀) {δ₁ : �
   have h5 := hF.tendsto_integral_gammaFactor_half
   have := ((h3.const_mul (2 * π : ℂ)⁻¹).add (h5.const_mul (2 * π : ℂ)⁻¹)).add
     (tendsto_const_nhds (x := Phi F 0 + Phi F 1))
-  convert this using 2
+  convert! this using 2
   have h2π : (2 * π : ℂ) ≠ 0 := mul_ne_zero two_ne_zero (ofReal_ne_zero.2 Real.pi_ne_zero)
   have hK : ∀ K : ℂ, (2 * π : ℂ)⁻¹ * (2 * π * K) = K := fun K ↦ by
     rw [← mul_assoc, inv_mul_cancel₀ h2π, one_mul]

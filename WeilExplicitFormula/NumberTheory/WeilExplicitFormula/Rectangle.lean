@@ -53,6 +53,12 @@ noncomputable section
 
 namespace WeilExplicitFormula
 
+/-- `logDeriv_mul` for `fun z ↦ f z * g z` (Mathlib now states it for `f * g`). -/
+private theorem logDeriv_fun_mul' {f g : ℂ → ℂ} (x : ℂ) (hf : f x ≠ 0) (hg : g x ≠ 0)
+    (hdf : DifferentiableAt ℂ f x) (hdg : DifferentiableAt ℂ g x) :
+    logDeriv (fun z ↦ f z * g z) x = logDeriv f x + logDeriv g x :=
+  logDeriv_mul x hf hg hdf hdg
+
 /-- The integral of `f` over the boundary of the rectangle with opposite corners `z` and `w`
 (counterclockwise if `z.re < w.re` and `z.im < w.im`); this is the expression of
 `Complex.integral_boundary_rect_eq_zero_of_differentiableOn`. -/
@@ -105,13 +111,13 @@ theorem circleIntegral_mul_logDeriv {f φ g : ℂ → ℂ} {ρ : ℂ} {ε r : �
       rw [logDeriv_apply, logDeriv_apply, hev.deriv_eq, hev.eq_of_nhds]
     have hpow : DifferentiableAt ℂ (fun u ↦ (u - ρ) ^ m) s := by fun_prop
     simp only [smul_eq_mul]
-    rw [hlog, logDeriv_mul (f := fun u ↦ (u - ρ) ^ m) (g := g) s (pow_ne_zero m hsρ) (hg0 s hsb)
+    rw [hlog, logDeriv_fun_mul' (f := fun u ↦ (u - ρ) ^ m) (g := g) s (pow_ne_zero m hsρ) (hg0 s hsb)
       hpow hgs,
       logDeriv_fun_pow (f := fun u : ℂ ↦ u - ρ) (x := s) (by fun_prop) m, logDeriv_sub_const]
     ring
   have hi1 : CircleIntegrable (fun s ↦ (m : ℂ) * ((s - ρ)⁻¹ • φ s)) ρ r := by
     refine ContinuousOn.circleIntegrable hr.le ?_
-    refine continuousOn_const.mul (ContinuousOn.smul ?_ ?_)
+    refine continuousOn_const.mul (ContinuousOn.fun_smul ?_ ?_)
     · refine ContinuousOn.inv₀ (continuousOn_id.sub continuousOn_const) fun s hs h ↦ ?_
       rw [mem_sphere, dist_eq_norm, h, norm_zero] at hs
       exact hr.ne hs

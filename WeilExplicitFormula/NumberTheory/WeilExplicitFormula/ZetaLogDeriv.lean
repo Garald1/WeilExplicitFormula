@@ -43,6 +43,12 @@ noncomputable section
 
 namespace WeilExplicitFormula
 
+/-- `logDeriv_mul` for `fun z ↦ f z * g z` (Mathlib now states it for `f * g`). -/
+private theorem logDeriv_fun_mul' {f g : ℂ → ℂ} (x : ℂ) (hf : f x ≠ 0) (hg : g x ≠ 0)
+    (hdf : DifferentiableAt ℂ f x) (hdg : DifferentiableAt ℂ g x) :
+    logDeriv (fun z ↦ f z * g z) x = logDeriv f x + logDeriv g x :=
+  logDeriv_mul x hf hg hdf hdg
+
 /-- The statement of IEANTN's `ZetaLogDeriv.v1.logDeriv_functional_equation`, verbatim. -/
 def LogDerivFunctionalEquation : Prop :=
   ∀ s : ℂ, (∀ n : ℕ, s ≠ -n) → s ≠ 1 →
@@ -116,15 +122,15 @@ theorem logDeriv_riemannZeta_one_sub {s : ℂ} (hsn : ∀ n : ℕ, s ≠ -n) (hs
   have hd2π : DifferentiableAt ℂ (fun z ↦ (2 * (π : ℂ)) ^ (-z)) s :=
     ((hasDerivAt_neg' s).const_cpow (Or.inl h2π)).differentiableAt
   have hdcos : DifferentiableAt ℂ (fun z ↦ Complex.cos (π * z / 2)) s := by fun_prop
-  rw [logDeriv_mul (f := fun z ↦ 2 * (2 * (π : ℂ)) ^ (-z) * Gamma z * Complex.cos (π * z / 2))
+  rw [logDeriv_fun_mul' (f := fun z ↦ 2 * (2 * (π : ℂ)) ^ (-z) * Gamma z * Complex.cos (π * z / 2))
       (g := riemannZeta) s (by simp [hcpow, hΓ, hcos]) hz
       (((differentiableAt_const _).mul hd2π).mul hdΓ |>.mul hdcos) hdζ,
-    logDeriv_mul (f := fun z ↦ 2 * (2 * (π : ℂ)) ^ (-z) * Gamma z)
+    logDeriv_fun_mul' (f := fun z ↦ 2 * (2 * (π : ℂ)) ^ (-z) * Gamma z)
       (g := fun z ↦ Complex.cos (π * z / 2)) s (by simp [hcpow, hΓ]) hcos
       (((differentiableAt_const _).mul hd2π).mul hdΓ) hdcos,
-    logDeriv_mul (f := fun z ↦ 2 * (2 * (π : ℂ)) ^ (-z)) (g := Gamma) s (by simp [hcpow]) hΓ
+    logDeriv_fun_mul' (f := fun z ↦ 2 * (2 * (π : ℂ)) ^ (-z)) (g := Gamma) s (by simp [hcpow]) hΓ
       ((differentiableAt_const _).mul hd2π) hdΓ,
-    logDeriv_mul (f := fun _ ↦ (2 : ℂ)) (g := fun z ↦ (2 * (π : ℂ)) ^ (-z)) s two_ne_zero hcpow
+    logDeriv_fun_mul' (f := fun _ ↦ (2 : ℂ)) (g := fun z ↦ (2 * (π : ℂ)) ^ (-z)) s two_ne_zero hcpow
       (differentiableAt_const _) hd2π] at hlog
   rw [logDeriv_const, hcpowLog, show logDeriv Gamma s = digamma s from rfl, hcosLog] at hlog
   simp only [Pi.zero_apply] at hlog

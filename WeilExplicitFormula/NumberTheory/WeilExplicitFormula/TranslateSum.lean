@@ -82,8 +82,8 @@ then `f` is normalized at `y`. -/
 theorem eq_rightLim_add_leftLim_div_two {f : ℝ → ℂ} {y : ℝ} {r l : ℂ}
     (hr : Tendsto f (𝓝[>] y) (𝓝 r)) (hl : Tendsto f (𝓝[<] y) (𝓝 l)) (h : f y = (r + l) / 2) :
     f y = (rightLim f y + leftLim f y) / 2 := by
-  rw [rightLim_eq_of_tendsto (NeBot.ne inferInstance) hr,
-    leftLim_eq_of_tendsto (NeBot.ne inferInstance) hl, h]
+  rw [rightLim_eq_of_tendsto hr,
+    leftLim_eq_of_tendsto hl, h]
 
 theorem tendsto_sub_right_nhdsGT (x c : ℝ) :
     Tendsto (fun y ↦ y - c) (𝓝[>] x) (𝓝[>] (x - c)) :=
@@ -189,7 +189,7 @@ theorem fourier_translateSum (ha : ∀ n, 0 ≤ a n) (hs : Summable a) (hGi : In
       cexp (↑(-2 * π * x * t) * I) • ((a n : ℂ) * G (x - L n)) := by
     intro n
     have h1 := (hGi.comp_sub_right (L n)).const_mul (a n : ℂ)
-    refine h1.mono ((Continuous.aestronglyMeasurable (by fun_prop)).smul h1.aestronglyMeasurable)
+    refine h1.mono ((Continuous.aestronglyMeasurable (by fun_prop)).fun_smul h1.aestronglyMeasurable)
       (Eventually.of_forall fun x ↦ ?_)
     rw [norm_smul, hen, one_mul]
   have hsum : Summable fun n ↦

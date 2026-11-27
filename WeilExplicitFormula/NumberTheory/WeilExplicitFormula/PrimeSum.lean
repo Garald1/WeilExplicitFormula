@@ -69,8 +69,8 @@ theorem IsTestFunction.comp_neg (hF : IsTestFunction F δ₀) :
       (hbv.tendsto_rightLim (-x)).comp (tendsto_neg_nhdsLT' x)
     have hr : Tendsto (fun y ↦ F (-y)) (𝓝[>] x) (𝓝 (leftLim F (-x))) :=
       (hbv.tendsto_leftLim (-x)).comp (tendsto_neg_nhdsGT' x)
-    rw [leftLim_eq_of_tendsto (NeBot.ne inferInstance) hl,
-      rightLim_eq_of_tendsto (NeBot.ne inferInstance) hr, hF.normalized (-x)]
+    rw [leftLim_eq_of_tendsto hl,
+      rightLim_eq_of_tendsto hr, hF.normalized (-x)]
     ring
   isBigO_zero := by
     simp only [neg_neg, neg_zero]
@@ -93,7 +93,7 @@ theorem IsTestFunction.tendsto_mul_exp_nhdsLT (hF : IsTestFunction F δ₀) (c y
 
 theorem integrable_fourierIntegrand {g : ℝ → ℂ} (hg : Integrable g) (t : ℝ) :
     Integrable fun x ↦ cexp (↑(-2 * π * x * t) * I) • g x :=
-  hg.mono ((Continuous.aestronglyMeasurable (by fun_prop)).smul hg.aestronglyMeasurable)
+  hg.mono ((Continuous.aestronglyMeasurable (by fun_prop)).fun_smul hg.aestronglyMeasurable)
     (Eventually.of_forall fun x ↦ by rw [norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul])
 
 /-! ### The kernel `K(y) = -(F(y) + F(-y)) e^{-(1/2+δ₁)2πy}` -/
