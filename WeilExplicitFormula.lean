@@ -12,6 +12,7 @@ public import WeilExplicitFormula.NumberTheory.WeilExplicitFormula.GoodHeights
 public import WeilExplicitFormula.NumberTheory.WeilExplicitFormula.Hypotheses
 public import WeilExplicitFormula.NumberTheory.WeilExplicitFormula.Landau
 public import WeilExplicitFormula.NumberTheory.WeilExplicitFormula.Main
+public import WeilExplicitFormula.NumberTheory.WeilExplicitFormula.PartialFractions
 public import WeilExplicitFormula.NumberTheory.WeilExplicitFormula.PrimeSum
 public import WeilExplicitFormula.NumberTheory.WeilExplicitFormula.Rectangle
 public import WeilExplicitFormula.NumberTheory.WeilExplicitFormula.TestFunction
