@@ -1,6 +1,6 @@
 # Porting notes
 
-Source: branch `mv-lemma-12-14` of `Garald1/mathlib-at-ICERM26` at `e62f9988` (Lean v4.30.0-rc2); first port at `8c7a1596`.
+Source: branch `mv-lemma-12-14` of `Garald1/mathlib-at-ICERM26` at `4999d334` (Lean v4.30.0-rc2); first port at `8c7a1596`.
 Target: Lean v4.34.0-rc2, Mathlib `71a80585ee495fc24472fd0eaffc89d94e4fd8d6` (IEANTN's pins), and
 `Garald1/RiemannStieltjes` at `8a936560`.
 
