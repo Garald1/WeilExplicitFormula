@@ -17,6 +17,7 @@ import MertensNote.Proofs.Majorant
 import MertensNote.Proofs.Subgaussian
 import MertensNote.Proofs.MeanValue
 import MertensNote.Proofs.Averaging
+import MertensNote.Proofs.Identity24
 
 /-!
 # The Mertens note: statements

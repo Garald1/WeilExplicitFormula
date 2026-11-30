@@ -85,10 +85,15 @@ noncomputable def remainderR (N δ t : ℝ) : ℝ :=
 noncomputable def gfun (δ δ' x : ℝ) : ℝ := Real.log ((δ' ^ 2 + x ^ 2) / (δ ^ 2 + x ^ 2)) / 2
 
 /-- **Identity (2.4).** Under RH, for `0 < δ < δ'` and real `t`, with `s = 1/2 + δ + it` and
-`s' = 1/2 + δ' + it`, the sum `∑_γ g(t - γ)` over the non-trivial zeros (with multiplicity) equals
-`log(1/|ζ(s)|) - log(1/|ζ(s')|) - log|s(s-1)/(s'(s'-1))| - ((δ'-δ)/2) log π - log|Γ(s/2)/Γ(s'/2)|`. -/
+`s' = 1/2 + δ' + it` both different from `1`, the sum `∑_γ g(t - γ)` over the non-trivial zeros
+(with multiplicity) equals
+`log(1/|ζ(s)|) - log(1/|ζ(s')|) - log|s(s-1)/(s'(s'-1))| - ((δ'-δ)/2) log π - log|Γ(s/2)/Γ(s'/2)|`.
+At `s = 1` or `s' = 1` the right side of (2.4) is not defined (the pole of `ζ` and the zero of
+`s(s - 1)`); there Lean's junk values would make the statement false, so those points are
+excluded. -/
 def identity_2_4 : Prop :=
   RiemannHypothesis → ∀ δ δ' t : ℝ, 0 < δ → δ < δ' →
+    (1 / 2 + δ + t * I : ℂ) ≠ 1 → (1 / 2 + δ' + t * I : ℂ) ≠ 1 →
     HasSum (fun ρ : zetaZeroesIn (Set.Ioo (0 : ℝ) 1) Set.univ ↦
         (zetaOrder (ρ : ℂ) : ℝ) * gfun δ δ' (t - (ρ : ℂ).im))
       (Real.log (1 / ‖riemannZeta (1 / 2 + δ + t * I)‖) -

@@ -59,7 +59,7 @@ Proposed layout (to be agreed with Harald, and then with Tao):
   | Input | Used in | Status |
   |---|---|---|
   | `WeilExplicitFormula.v1` (MV Theorem 12.13, `q = 1`) | (2.5), Prop. 2.2 | **I**, #290; **L** (library), solution checked locally by Comparator |
-  | `ZetaHadamard.v1` (partial fractions of `ζ'/ζ`) | (2.4); C1 | **I**; **L** in the library (881c09b0, 28 Nov), not yet ported (Task 8) |
+  | `ZetaHadamard.v1` (partial fractions of `ζ'/ζ`) | (2.4) (**L** here from it and C1) | **I**; **L** in the library (881c09b0, 28 Nov), not yet ported (Task 8); copied as `Inputs.ZetaPartialFractions` |
   | `LowZeroes.v1` (no zeros below 14.1347…) | Lemma 2.5 | **I**, justified numerically; `ZetaZeroLocations.v1` is the Lean route |
   | `RosserSchoenfeld1962.v1` (`ψ(y) < 1.03883 y`) | Lemmas 3.4(iii), 4.2 (both **L** here from it) | **I**, **L**, verified; copied as `Inputs.PsiBoundRS62` |
   | new: `|M(x)| ≤ √x` for `1 ≤ x ≤ 10^16` [Hur18; CH25, Lemma 6.7] | Theorem 1.1, `x ≤ 10^16` | to state; citation |
@@ -92,11 +92,20 @@ Notation: `P_a(x) = a/(a² + x²)`; `F̂(ξ) = ∫ F(x) e^{-2πixξ} dx`.
 **2.2 Identity (2.4).** For `δ' > δ > 0` and `t` real, with `s = 1/2 + δ + it`, `s' = 1/2 + δ' + it`
 and `g(x) = ∫_δ^{δ'} P_a(x) da`:
 `log(1/|ζ(s)|) = log(1/|ζ(s')|) + ∑_γ g(t - γ) + log|s(s-1)/(s'(s'-1))| + ((δ'-δ)/2) log π + log|Γ(s/2)/Γ(s'/2)|`.
-**N** from **I** `ZetaHadamard.v1` and RH:
-- integrate the real part of the partial-fraction identity along the horizontal segment from `s` to
-  `s'`;
-- under RH, `Re 1/(σ + it - ρ) = P_{σ-1/2}(t - γ) ≥ 0`, so Tonelli exchanges sum and integral;
-- the `ψ`-term integrates to `log|Γ|` (Mathlib: `Complex.digamma = logDeriv Gamma`).
+**L** (`proof_identity_2_4` in `MertensNote/Proofs/Identity24.lean`), from **I** `ZetaHadamard.v1`
+(copied as `Inputs.ZetaPartialFractions`, E2) and C1, under RH:
+- E2 with `w = 0` fixes everything but a constant; C1, with `ζ'(0)/ζ(0) = log 2π` and `ψ(1) = -γ`
+  (both in Mathlib), fixes the constant: `∑_ρ Re 1/(z - ρ) = Re(ζ'/ζ(z) + ψ(z/2 + 1)/2 + 1/(z - 1))
+  - (1/2) log π`;
+- under RH, `Re 1/(1/2 + a + it - ρ) = P_a(t - γ)`; integrating over `a ∈ [δ, δ']` gives
+  `∑ m_ρ g(t - γ)`, the interchange justified by `∑_ρ |m_ρ|/(1/4 + γ²) < ∞` (from C1);
+- for `t ≠ 0`, `log|ζ|`, `log|z - 1|` and `log|Γ(z/2 + 1)|` are antiderivatives along the segment;
+  `t = 0` follows by continuity in `t` (the segment may pass through the pole).
+
+The statement now excludes `s = 1` and `s' = 1` (30 November). There the right side of (2.4) is not
+defined, and with Lean's junk values (`ζ(1) = (γ - log 4π)/2`, `log 0 = 0`) the identity as first
+stated was false: at `δ = 1/2`, `t = 0` it fails for all but one `δ'`. No use of (2.4) needs
+those points (Proposition 2.2 has `t > 0`; Lemma 2.5 excludes `s = 1`).
 
 **2.3 The functions `m`, `g`, `w`.** `m = ∫_δ^{δ'} M_a da = g + w`, with `w(z) = sin²(z log N/2) W(z)`
 and `W(z) = ∫_δ^{δ'} a da/((a² + z²) sinh²(a log N/2))`. Needed: `m` real on `ℝ`, `m > 0` and `w ≥ 0`
@@ -272,7 +281,8 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
 - **Here, done (30 Nov):** D1 and D2, from `calr3/ternary-goldbach` (`MertensNote/Hilbert/`);
   Lemma 3.1, Lemma 3.4 (ii), the `χ`-count; Lemma 3.4 (iii) and Lemma 4.2 (from RS62); Lemma 2.1
   (from B1), Lemma 2.4 (from A3) and Lemma 3.4 (i) (from B3); Lemma 3.2 (no hypotheses);
-  Prop. 3.3 (from Prop. 2.2). All with the standard axioms only.
+  Prop. 3.3 (from Prop. 2.2); identity (2.4) (from `ZetaHadamard.v1` and C1). All with the
+  standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
   `f0ed8c5`), at the ICERM fork's versions; to be ported here.
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),

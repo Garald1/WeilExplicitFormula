@@ -154,4 +154,16 @@ real `x > 0`. A copy of IEANTN's `RosserSchoenfeld1962.v1.equation_3_35`. -/
 def PsiBoundRS62 : Prop :=
   ∀ x : ℝ, 0 < x → Chebyshev.psi x < 1.03883 * x
 
+/-- **E2** (identity (2.4)): the partial fractions of `ζ'/ζ` in paired form,
+`∑_ρ (1/(s - ρ) - 1/(w - ρ)) = ζ'/ζ(s) - ζ'/ζ(w) + (ψ(s/2 + 1) - ψ(w/2 + 1))/2 + 1/(s - 1) - 1/(w - 1)`
+for `s, w ≠ 1` with `ζ(s), ζ(w) ≠ 0`. A copy of IEANTN's
+`ZetaHadamard.v1.logDeriv_partial_fractions`. -/
+def ZetaPartialFractions : Prop :=
+  ∀ s w : ℂ, s ≠ 1 → w ≠ 1 → riemannZeta s ≠ 0 → riemannZeta w ≠ 0 →
+    HasSum (fun ρ : zetaZeroesIn (Set.Ioo (0:ℝ) 1) Set.univ ↦
+        (1 / (s - (ρ : ℂ)) - 1 / (w - (ρ : ℂ))) * (zetaOrder (ρ : ℂ) : ℂ))
+      (deriv riemannZeta s / riemannZeta s - deriv riemannZeta w / riemannZeta w
+        + (Complex.digamma (s / 2 + 1) - Complex.digamma (w / 2 + 1)) / 2
+        + 1 / (s - 1) - 1 / (w - 1))
+
 end MertensNote.Inputs
