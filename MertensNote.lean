@@ -11,6 +11,8 @@ import MertensNote.Hilbert.MV
 import MertensNote.Proofs.Elementary
 import MertensNote.Proofs.PartialSummation
 import MertensNote.Proofs.Asymptotic
+import MertensNote.Proofs.Digamma
+import MertensNote.Proofs.Majorant
 
 /-!
 # The Mertens note: statements

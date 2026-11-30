@@ -78,9 +78,12 @@ Notation: `P_a(x) = a/(a² + x²)`; `F̂(ξ) = ∫ F(x) e^{-2πixξ} dx`.
 
 **2.1 Lemma 2.1** (CCM19, Lemma 9). `M_a = M_{a,N}` is entire, `M_a ≥ P_a` on `ℝ`,
 `(1/π) M̂_a(log n/2π) = (n^{-a} - n^a N^{-2a})/(1 - N^{-a})²` for `1 ≤ n ≤ N` and `0` for `n ≥ N`;
-`∫(M_a - P_a) = 2πN^{-a}/(1 - N^{-a})`. **N**, from **C**-B1.
-- Entire: the second factor vanishes at `z = ±ia` (removable singularities). In Lean, state it as
-  "there is an entire function equal to the formula wherever `a² + z² ≠ 0`".
+`∫(M_a - P_a) = 2πN^{-a}/(1 - N^{-a})`. **L** (`proof_lemma_2_1` in
+`MertensNote/Proofs/Majorant.lean`), from **C**-B1 taken as a hypothesis.
+- Entire: the second factor vanishes at `z = ±ia` (removable singularities). In Lean, stated as
+  "there is an entire function equal to the formula wherever `a² + z² ≠ 0`". The function is
+  `(a/sinh²(aL/2)) S(z - ia) S(z + ia)` with `S = dslope (w ↦ sin(wL/2)) 0`, entire by Mathlib's
+  removable singularity theorem, and `sin(A - iB) sin(A + iB) = sin² A + sinh² B`.
 - `M̂_a` from `sin² y = 1/2 - (e^{2iy} + e^{-2iy})/4`: modulation shifts of `P̂_a(ξ) = πe^{-2πa|ξ|}`
   (B1). For `|ξ| ≥ log N/2π` the three terms cancel because `cosh(a log N) - 1 = 2 sinh²(a log N/2)`.
   The values at `ξ = log n/2π` follow with `1/(4 sinh²(a log N/2)) = N^{-a}/(1 - N^{-a})²`.
@@ -131,9 +134,12 @@ Together they cancel the last three terms of (2.4). **N**.
 **2.8 After Proposition 2.2.** The closed forms of `J_0` and `J_1`, used in Prop. 4.3, and
 `J_{1/2} ≤ √(J_0 J_1)` (Cauchy–Schwarz). **N**. The series (2.3) is used only in the numerics.
 
-**2.9 Lemma 2.4** `Re ψ(1/4 + iy) ≤ log(1/4 + |y|)`. **N** (Appendix A), from **C**-A3 (Binet,
-differentiated, and `∫₀^∞ t/(e^{2πt}-1) dt = 1/24`), then elementary inequalities on
-`y ≤ 1/4`, `1/4 < y ≤ 5/8`, `5/8 ≤ y ≤ 0.7` and `y > 0.7`.
+**2.9 Lemma 2.4** `Re ψ(1/4 + iy) ≤ log(1/4 + |y|)`. **L** (`proof_lemma_2_4` in
+`MertensNote/Proofs/Digamma.lean`), from **C**-A3 (Binet, differentiated, and
+`∫₀^∞ t/(e^{2πt}-1) dt = 1/24`) taken as a hypothesis. As in Appendix A, except that it works with
+`|y|` throughout, and for `|y| > 1/4` it uses `log(1 + q) ≥ q/(1 + q)` and checks
+`1/(6|y|) ≤ 2/(1 + 16y²) + 4|y|/(1 + 4|y|)²` by clearing denominators, in place of the note's case
+analysis on `y ≤ 5/8`, `y ≤ 0.7`, `y > 0.7`.
 
 **2.10 Lemma 2.5** `|ζ(σ+it)|^{-1} ≤ Z_0 = 16.34` for `1/2 < σ ≤ 1`, `|t| ≤ e²`. **N**:
 - (2.4) with `δ' = 3/2`;
@@ -240,14 +246,14 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
 - **Here, done (30 Nov):** D1 and D2, from `calr3/ternary-goldbach` (`MertensNote/Hilbert/`);
-  Lemma 3.1, Lemma 3.4 (ii), the `χ`-count; Lemma 3.4 (iii) and Lemma 4.2 (from RS62). All with
-  the standard axioms only.
+  Lemma 3.1, Lemma 3.4 (ii), the `χ`-count; Lemma 3.4 (iii) and Lemma 4.2 (from RS62); Lemma 2.1
+  (from B1) and Lemma 2.4 (from A3). All with the standard axioms only.
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
   then proofs in an order that never waits on the library chat:
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2 (done); Lemma 4.4.
-  2. Lemma 2.1 and Lemma 3.2, taking B1 and D2 as hypotheses.
+  2. Lemma 2.1 (done) and Lemma 3.2, taking B1 and D2 as hypotheses.
   3. Prop. 2.2 (hypotheses `WeilExplicitFormula.v1`, `ZetaHadamard.v1`, A1, A2, B2).
-  4. Prop. 3.3, Lemma 2.4, Lemma 2.5, Lemma 4.1, Lemma 4.2, Prop. 4.3.
+  4. Prop. 3.3, Lemma 2.4 (done), Lemma 2.5, Lemma 4.1, Lemma 4.2 (done), Prop. 4.3.
   5. The assembly.
 - **Laptop (later):** Task 8, `ZetaZeroLocations.v1`, the ports of the library chat's commits to
   IEANTN's versions.
