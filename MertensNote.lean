@@ -18,6 +18,7 @@ import MertensNote.Proofs.Subgaussian
 import MertensNote.Proofs.MeanValue
 import MertensNote.Proofs.Averaging
 import MertensNote.Proofs.Identity24
+import MertensNote.Proofs.MoebiusBounds
 
 /-!
 # The Mertens note: statements
