@@ -188,9 +188,13 @@ itself proved, from the ported Hilbert inequality. The steps are the note's:
 - the layer-cake formula (`MeasureTheory.lintegral_eq_lintegral_meas_lt`), for the measures
   `F(t) dt` and `dt` on `[t₁, ∞)`.
 
-**3.3 Proposition 3.3** (3.2). Stated (`proposition_3_3`). **N**, from Prop. 2.2, Lemmas 3.1 and
-3.2, and
-`E cosh(μ(X̃ - c)) ≤ cosh(μc) e^{μ²σ̃²/2}`.
+**3.3 Proposition 3.3** (3.2). **L** (`proof_proposition_3_3` in
+`MertensNote/Proofs/Averaging.lean`), from Prop. 2.2 taken as a hypothesis, with Lemmas 3.1 and 3.2
+(both proved). Lemma 3.1 needs `S ≥ 0`; the statement only asks `X ≤ S`, and `S ≥ 0` follows
+because `E X = 0`. The measurability of `w` in (3.2) follows from the monotonicity of
+`w(t)(t + 1/2)^κ`. The last assertion (any measurable `w`) now also states that `w/|ζ|` is
+integrable, a strengthening made on 30 November so that the bound cannot hold only through the
+junk value of a non-integrable integral.
 
 **3.4 Lemma 3.4.**
 - (i) **L** (`proof_lemma_3_4_i` in `MertensNote/Proofs/Subgaussian.lean`), from **C**-B3 taken
@@ -267,8 +271,8 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
 - **Here, done (30 Nov):** D1 and D2, from `calr3/ternary-goldbach` (`MertensNote/Hilbert/`);
   Lemma 3.1, Lemma 3.4 (ii), the `χ`-count; Lemma 3.4 (iii) and Lemma 4.2 (from RS62); Lemma 2.1
-  (from B1), Lemma 2.4 (from A3) and Lemma 3.4 (i) (from B3); Lemma 3.2 (no hypotheses). All with
-  the standard axioms only.
+  (from B1), Lemma 2.4 (from A3) and Lemma 3.4 (i) (from B3); Lemma 3.2 (no hypotheses);
+  Prop. 3.3 (from Prop. 2.2). All with the standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
   `f0ed8c5`), at the ICERM fork's versions; to be ported here.
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
@@ -276,7 +280,7 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2 (done); Lemma 4.4.
   2. Lemma 2.1 (done) and Lemma 3.2 (done).
   3. Prop. 2.2 (hypotheses `WeilExplicitFormula.v1`, `ZetaHadamard.v1`, A1, A2, B2).
-  4. Prop. 3.3, Lemma 2.4 (done), Lemma 2.5, Lemma 4.1, Lemma 4.2 (done), Prop. 4.3.
+  4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5, Lemma 4.1, Lemma 4.2 (done), Prop. 4.3.
   5. The assembly.
 - **Laptop (later):** Task 8, `ZetaZeroLocations.v1`, the ports of the library chat's commits to
   IEANTN's versions.

@@ -16,6 +16,7 @@ import MertensNote.Proofs.Digamma
 import MertensNote.Proofs.Majorant
 import MertensNote.Proofs.Subgaussian
 import MertensNote.Proofs.MeanValue
+import MertensNote.Proofs.Averaging
 
 /-!
 # The Mertens note: statements

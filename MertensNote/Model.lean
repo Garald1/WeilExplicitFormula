@@ -100,8 +100,8 @@ and `σ̃ ≥ 0` with `E e^{μX̃} ≤ e^{μ²σ̃²/2}` for all real `μ`. Put
 every integer `k ≥ 1` and real `c ≥ 0`, `λ > 0`, `0 < μ₁ ≤ N^{1/4}`, `0 < μ₂ ≤ λN^{1/4}`, the
 function `w(t)/|ζ(1/2 + δ + it)|` is integrable on `[t₁, ∞)` and
 `∫ w(t)/|ζ(1/2 + δ + it)| dt ≤ Ω 𝔐 + ω₁ 𝔈` (3.2), with `ϱ`, `𝔐`, `𝔈` as in the note.
-Moreover, for measurable `w ≥ 0` with `wA` integrable and `∫ wA ≤ Ω` (no monotonicity), the left
-side is at most `Ω e^{S}`. -/
+Moreover, for measurable `w ≥ 0` with `wA` integrable and `∫ wA ≤ Ω` (no monotonicity), the
+function is integrable on `[t₁, ∞)` and the left side is at most `Ω e^{S}`. -/
 def proposition_3_3 : Prop :=
   RiemannHypothesis → ∀ N δ : ℝ, 1 < N → 0 < δ → ∀ S σt : ℝ,
     (∀ θ, modelX N δ θ ≤ S) → 0 ≤ σt →
@@ -109,8 +109,9 @@ def proposition_3_3 : Prop :=
     let A : ℝ → ℝ := fun t ↦ ((t + 1 / 2) / (2 * π)) ^ kappa N δ * Real.exp (remainderR N δ t)
     ∀ (t₁ Ω : ℝ) (w : ℝ → ℝ), 0 < t₁ → (∀ t ∈ Set.Ici t₁, 0 ≤ w t) →
       IntegrableOn (fun t ↦ w t * A t) (Set.Ici t₁) → ∫ t in Set.Ici t₁, w t * A t ≤ Ω →
-      (Measurable w → ∫ t in Set.Ici t₁, w t / ‖riemannZeta (1 / 2 + δ + t * I)‖ ≤
-        Ω * Real.exp S) ∧
+      (Measurable w →
+        IntegrableOn (fun t ↦ w t / ‖riemannZeta (1 / 2 + δ + t * I)‖) (Set.Ici t₁) ∧
+        ∫ t in Set.Ici t₁, w t / ‖riemannZeta (1 / 2 + δ + t * I)‖ ≤ Ω * Real.exp S) ∧
       (AntitoneOn (fun t ↦ w t * (t + 1 / 2) ^ kappa N δ) (Set.Ici t₁) →
         ∀ (k : ℕ) (c lam μ₁ μ₂ : ℝ), 1 ≤ k → 0 ≤ c → 0 < lam → 0 < μ₁ →
           μ₁ ≤ N ^ (1 / 4 : ℝ) → 0 < μ₂ → μ₂ ≤ lam * N ^ (1 / 4 : ℝ) →
