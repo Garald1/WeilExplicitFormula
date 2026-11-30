@@ -164,8 +164,8 @@ analysis on `y ≤ 5/8`, `y ≤ 0.7`, `y > 0.7`.
 coordinate, so this is the note's uniform distribution on the torus. `X`, `X̃`, `Y_p`, `G`, `v_j`
 and `σ̃` are defined there. Every use is either a trigonometric polynomial (Lemma 3.2: Parseval) or
 a product over primes (§3.1: independence); `MeasureTheory.integral_fintype_prod_eq_prod` gives the
-latter. Still to prove: `X(t)` is `X` at `θ_p = t log p` (a reindexing of the sum over prime
-powers).
+latter. `X(t)` is `X` at `θ_p = t log p` (a reindexing of the sum over prime powers):
+`dirichletX_eq_modelX` in `MertensNote/Proofs/MeanValue.lean`.
 
 Lemma 3.2 and Proposition 3.3 take functions on `[t₁, ∞)` where the note has `[t₁, t₂)` with
 `t₂ ≤ ∞`: the case `t₂ < ∞` is that of a function vanishing beyond `t₂`. Both statements also
@@ -175,14 +175,18 @@ vacuous.
 **3.1 Lemma 3.1** (polynomial majorant of `e^x` for `x ≤ S`). **L** (`proof_lemma_3_1` in
 `MertensNote/Proofs/Elementary.lean`), by comparing the series of `cosh` term by term.
 
-**3.2 Lemma 3.2** (the mean value lemma). Stated (`lemma_3_2`). **N**, from D2 (**L**,
-`MertensNote.Inputs.meanValueMV`).
-It also needs:
-- the frequencies `log r_e` are distinct, by unique factorization of positive rationals;
-- Parseval on the torus for trigonometric polynomials;
-- `h(e) < N^i`, and `|ĉ(e)| h(e)^{1/4} ≤ d(e)` from the nonnegativity of the coefficients;
-- the gap `|log r_e - log r_{e'}| > 1/(2 h(e)^{1/2} N^{i/2})`;
-- the layer-cake formula for non-increasing `ω`.
+**3.2 Lemma 3.2** (the mean value lemma). **L** (`proof_lemma_3_2` in
+`MertensNote/Proofs/MeanValue.lean`), with no hypotheses: D2 (`MertensNote.Inputs.meanValueMV`) is
+itself proved, from the ported Hilbert inequality. The steps are the note's:
+- the expansion of `(X + c)^i` and `(c - X̃)^i` over words in the letters `1, e^{±ijθ_p}`, grouped
+  by exponent vector `e`;
+- Parseval on the torus (orthonormality of the characters for the model's law);
+- `h(e) ≤ N^i` for every `e` that occurs, and `|ĉ(e)| h(e)^{1/4} ≤ d(e)` from the non-negativity
+  of the coefficients of `c - X`;
+- the gap `|log r_e - log r_{e'}| ≥ 1/(2√(h(e)h(e')))` (unique factorization, via
+  `Nat.factorization`);
+- the layer-cake formula (`MeasureTheory.lintegral_eq_lintegral_meas_lt`), for the measures
+  `F(t) dt` and `dt` on `[t₁, ∞)`.
 
 **3.3 Proposition 3.3** (3.2). Stated (`proposition_3_3`). **N**, from Prop. 2.2, Lemmas 3.1 and
 3.2, and
@@ -263,13 +267,14 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
 - **Here, done (30 Nov):** D1 and D2, from `calr3/ternary-goldbach` (`MertensNote/Hilbert/`);
   Lemma 3.1, Lemma 3.4 (ii), the `χ`-count; Lemma 3.4 (iii) and Lemma 4.2 (from RS62); Lemma 2.1
-  (from B1), Lemma 2.4 (from A3) and Lemma 3.4 (i) (from B3). All with the standard axioms only.
+  (from B1), Lemma 2.4 (from A3) and Lemma 3.4 (i) (from B3); Lemma 3.2 (no hypotheses). All with
+  the standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
   `f0ed8c5`), at the ICERM fork's versions; to be ported here.
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
   then proofs in an order that never waits on the library chat:
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2 (done); Lemma 4.4.
-  2. Lemma 2.1 (done) and Lemma 3.2, taking B1 and D2 as hypotheses.
+  2. Lemma 2.1 (done) and Lemma 3.2 (done).
   3. Prop. 2.2 (hypotheses `WeilExplicitFormula.v1`, `ZetaHadamard.v1`, A1, A2, B2).
   4. Prop. 3.3, Lemma 2.4 (done), Lemma 2.5, Lemma 4.1, Lemma 4.2 (done), Prop. 4.3.
   5. The assembly.
