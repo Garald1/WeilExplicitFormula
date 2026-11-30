@@ -4,18 +4,18 @@
 (https://github.com/calr3/ternary-goldbach), commit `393d56d` (28 November 2026),
 `TernaryGoldbach/Prelim/`, under the Apache License 2.0. See `NOTICE` here.
 
-**Authorship.** The original files carry no header. That repository's `formalization.yaml` lists the
-project's authors as Charlie Reams and Harald Helfgott, and its `NOTICE` gives the copyright line
-reproduced here. Its history begins with a single commit (`715739d`, 1 November 2026) that adds these
-files among 204 others, so it does not record who wrote them. The `Authors:` lines added here
-therefore name both authors of the project.
+**Authorship.** According to Harald Helfgott, these files were written for him by Claude, and he
+contributed them to `calr3/ternary-goldbach`. The repository cannot confirm this: the original files
+carry no header, and its history begins with a single commit (`715739d`, 1 November 2026) that adds
+them among 204 others. Its `formalization.yaml` lists the project's authors as Charlie Reams and
+Harald Helfgott, and its `NOTICE`, reproduced in `NOTICE` here because the files were taken from
+that repository, gives the project's copyright line.
 
 That repository is on Lean `v4.35.0` and Mathlib `v4.35.0`. These copies build at IEANTN's versions
 (Lean `v4.34.0-rc2`, Mathlib `71a80585`).
 
 **Changes from the original:**
-- A header at the top of each file (copyright line from the original `NOTICE`, the project's
-  authors, and where the file comes from).
+- A header at the top of each file (author, and where the file comes from).
 - In `HilbertReal.lean`, the two imports `TernaryGoldbach.Prelim.Shan` and
   `TernaryGoldbach.Prelim.HilbertIdentity` are now `MertensNote.Hilbert.Shan` and
   `MertensNote.Hilbert.HilbertIdentity`.

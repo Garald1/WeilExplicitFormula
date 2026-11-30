@@ -1,13 +1,13 @@
 /-
-Copyright (c) 2026 Charlie Reams. All rights reserved.
+Copyright (c) 2026 Harald Helfgott. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Charlie Reams, Harald Helfgott
+Authors: Harald Helfgott
 -/
 -- Ported from `calr3/ternary-goldbach` (commit 393d56d, `TernaryGoldbach/Prelim/HilbertReal.lean`,
 -- Apache License 2.0; see that repository's NOTICE) to IEANTN's Lean and Mathlib versions.
 -- Changes from the original are listed in `MertensNote/Hilbert/PORTING.md`.
--- The original file has no author line. The authors above are those of the whole project, as its
--- `formalization.yaml` lists them; its history does not record who wrote this file.
+-- Written by Claude for Harald Helfgott, who contributed it to that repository (his account; the
+-- repository's history begins with a single import commit and does not record who wrote it).
 import MertensNote.Hilbert.Shan
 import MertensNote.Hilbert.HilbertIdentity
 
