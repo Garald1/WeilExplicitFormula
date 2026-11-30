@@ -221,17 +221,27 @@ junk value of a non-integrable integral.
 
 ## 3. Section 4: from `1/ζ` to `M(x)`
 
-**4.1 Lemma 4.1** (Newman's contour). **N**:
-- (4.1): the residue of `G(s)K(s)` at `0` (Mathlib's circle integrals; `G` is a finite sum).
-- Replacing the arc `C₊` by the segment: `K/ζ` is holomorphic on `Re s > 1/2` under RH. The
-  circular segment lies in a large disc inside the half-plane, and
-  `DifferentiableOn.isExactOn_ball` (Mathlib) gives a primitive there.
-- Bounds for `G`: `|μ| ≤ χ` (neither 4 nor 9 divides `n`). "At most `(2/3)m + 2` of `m` consecutive
-  integers" is **L** (`proof_chi_count`: periodicity modulo 36, then a kernel-checked finite check). `1/ζ = ∑ μ(n) n^{-s}` for `Re s > 1` gives `H`.
-- The strip bound: Hadamard's three lines (Mathlib, `Analysis/Complex/Hadamard.lean`), applied to
-  `f(s) = x^s (2π/(s + 2π - σ))^κ / ζ(s)`. It is bounded on the strip by Prop. 2.2 with variable
-  `δ` and Lemma 2.5. `ζ(c₁) ≤ c₁ L` is **C**-C2.
-- The arcs and the segment: elementary integrals.
+**4.1 Lemma 4.1** (Newman's contour). **L** (`proof_lemma_4_1` in
+`MertensNote/Proofs/Newman.lean`), from Prop. 2.2, Lemma 2.5 and C2:
+- (4.1): `G(s)(1 + s²/T²)` is entire, so Cauchy's formula on the circle
+  (`DifferentiableOn.circleIntegral_sub_inv_smul`) gives `∮ G(s)K(s) ds = 2πi M(x)`. On the circle,
+  `K(s) = 2 Re(s)/T²`.
+- Replacing the arc `Re s ≥ σ` by the chord: `x^s K(s)/ζ(s)` is holomorphic on `Re s > 1/2` under RH,
+  and has a primitive on a disc inside that half-plane containing `|s| ≤ T`, `Re s ≥ σ`
+  (`DifferentiableOn.isExactOn_ball`). Both integrals are the difference of the primitive's values
+  at `σ ± it₁`.
+- Bounds for `G` and `H` (`MertensNote/Proofs/MoebiusBounds.lean`): `|μ| ≤ χ` (neither 4 nor 9
+  divides `n`) and the count of such integers in an interval, which is **L** (`proof_chi_count`:
+  periodicity modulo 36, then a kernel-checked finite check); `1/ζ = ∑ μ(n) n^{-s}` for `Re s > 1`
+  gives `H`.
+- The strip bound (`MertensNote/Proofs/ThreeLines.lean`): Phragmén–Lindelöf on a vertical strip
+  (Mathlib's `PhragmenLindelof.vertical_strip`) for `f(s) = x^s (2π/(s + 2π - σ))^κ / ζ(s)`, with
+  `1/ζ` extended by `0` at `s = 1`. `f` is bounded on the strip by Prop. 2.2 at `δ = Re s - 1/2`
+  (`κ`, the `J_β` and the `a_n` decrease as `δ` increases); the line `Re s = σ` uses Lemma 2.5 for
+  `|t| ≤ t₀` and Prop. 2.2 beyond; the line `Re s = c₁` uses C2.
+- The arcs and the chord: elementary integrals (`∫ sec θ` through `log((1 + sin θ)/cos θ)`,
+  `∫ dt/√(σ² + t²) = arsinh`). On the arc `0 ≤ Re s ≤ σ` the proof gets the factor `2/π` and uses
+  `2/π ≤ 1` to reach the statement.
 
 **4.2 Lemma 4.2** (`max X ≤ ∑ a_n ≤ …`). **L** (`proof_lemma_4_2` in
 `MertensNote/Proofs/Asymptotic.lean`), from `Inputs.PsiBoundRS62`, as in the note:
@@ -281,8 +291,8 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
 - **Here, done (30 Nov):** D1 and D2, from `calr3/ternary-goldbach` (`MertensNote/Hilbert/`);
   Lemma 3.1, Lemma 3.4 (ii), the `χ`-count; Lemma 3.4 (iii) and Lemma 4.2 (from RS62); Lemma 2.1
   (from B1), Lemma 2.4 (from A3) and Lemma 3.4 (i) (from B3); Lemma 3.2 (no hypotheses);
-  Prop. 3.3 (from Prop. 2.2); identity (2.4) (from `ZetaHadamard.v1` and C1). All with the
-  standard axioms only.
+  Prop. 3.3 (from Prop. 2.2); identity (2.4) (from `ZetaHadamard.v1` and C1); Lemma 4.1 (from
+  Prop. 2.2, Lemma 2.5 and C2). All with the standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
   `f0ed8c5`), at the ICERM fork's versions; to be ported here.
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
@@ -290,7 +300,7 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2 (done); Lemma 4.4.
   2. Lemma 2.1 (done) and Lemma 3.2 (done).
   3. Prop. 2.2 (hypotheses `WeilExplicitFormula.v1`, `ZetaHadamard.v1`, A1, A2, B2).
-  4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5, Lemma 4.1, Lemma 4.2 (done), Prop. 4.3.
+  4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5, Lemma 4.1 (done), Lemma 4.2 (done), Prop. 4.3.
   5. The assembly.
 - **Laptop (later):** Task 8, `ZetaZeroLocations.v1`, the ports of the library chat's commits to
   IEANTN's versions.
