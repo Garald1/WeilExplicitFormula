@@ -15,3 +15,8 @@ Updated 30 November 2026.
 - Changes: see `PORTING.md`.
 
 The residue theorem on rectangles is not here: it is IEANTN's `Solutions/ContourIntegration.v1/`.
+
+IEANTN `ZetaHadamard.v1`: `Solutions/ZetaHadamard.v1` on branch `zeta-hadamard-solution` of
+`Garald1/IEANTN` (from `teorth/IEANTN` main `def116f`) pins this repository at `3ccf39d3`. Local
+Comparator, 30 November 2026: accepted by NanoDa and the Lean kernel (3 min 18 s, 4.1 GB). No pull
+request yet (Harald's to open); no receipt.
