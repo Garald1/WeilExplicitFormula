@@ -34,9 +34,10 @@ Departures from the note, each noted in its docstring:
 said something other than the note. The integrals are now in parentheses. All the other integrals in
 `Statement.lean`, `Results.lean` and `Inputs.lean` were checked for the same problem; none has it.
 
-Still to be stated:
-- Lemma 3.2, Proposition 3.3 and Lemma 3.4 (i), once the random model is defined (§2 below);
-- (4.2) and Lemma 4.4, together with the certificate (§4).
+`MertensNote/Model.lean` defines the random model of §3 and states Lemma 3.2, Proposition 3.3 and
+Lemma 3.4 (i) (see §2 below).
+
+Still to be stated: (4.2) and Lemma 4.4, together with the certificate (§4).
 
 Each statement was checked numerically (mpmath):
 - Lemma 2.1 at sample `a`, `N`, `n`;
@@ -157,16 +158,25 @@ analysis on `y ≤ 5/8`, `y ≤ 0.7`, `y > 0.7`.
 
 ## 2. Section 3: averaging over `t`
 
-**Design point (decide early).** The random model: `θ = (θ_p)_{p<N}` uniform on `(ℝ/2πℤ)^{#primes}`,
-and `E` the expectation. In Lean, the normalized Haar measure on a finite product of `AddCircle (2π)`,
-or iterated averages over `[0, 2π]`. Every use is either a trigonometric polynomial (Lemma 3.2:
-Parseval) or a product over primes (§3.1: independence), so the iterated-average definition may be
-the simplest.
+**The random model** (`MertensNote/Model.lean`). `θ` is a point of `P_N → ℝ`, `P_N` the primes
+`p < N`, with law the product (`Measure.pi`) of the uniform distributions on `(0, 2π]`
+(`volume[|Ioc 0 (2π)]`); `E F = ∫ F` against it. Every function of `θ` used is `2π`-periodic in each
+coordinate, so this is the note's uniform distribution on the torus. `X`, `X̃`, `Y_p`, `G`, `v_j`
+and `σ̃` are defined there. Every use is either a trigonometric polynomial (Lemma 3.2: Parseval) or
+a product over primes (§3.1: independence); `MeasureTheory.integral_fintype_prod_eq_prod` gives the
+latter. Still to prove: `X(t)` is `X` at `θ_p = t log p` (a reindexing of the sum over prime
+powers).
+
+Lemma 3.2 and Proposition 3.3 take functions on `[t₁, ∞)` where the note has `[t₁, t₂)` with
+`t₂ ≤ ∞`: the case `t₂ < ∞` is that of a function vanishing beyond `t₂`. Both statements also
+assert the integrability of their left sides, so that a junk value of the integral cannot make them
+vacuous.
 
 **3.1 Lemma 3.1** (polynomial majorant of `e^x` for `x ≤ S`). **L** (`proof_lemma_3_1` in
 `MertensNote/Proofs/Elementary.lean`), by comparing the series of `cosh` term by term.
 
-**3.2 Lemma 3.2** (the mean value lemma). **N**, from D2 (**L**, `MertensNote.Inputs.meanValueMV`).
+**3.2 Lemma 3.2** (the mean value lemma). Stated (`lemma_3_2`). **N**, from D2 (**L**,
+`MertensNote.Inputs.meanValueMV`).
 It also needs:
 - the frequencies `log r_e` are distinct, by unique factorization of positive rationals;
 - Parseval on the torus for trigonometric polynomials;
@@ -174,11 +184,14 @@ It also needs:
 - the gap `|log r_e - log r_{e'}| > 1/(2 h(e)^{1/2} N^{i/2})`;
 - the layer-cake formula for non-increasing `ω`.
 
-**3.3 Proposition 3.3** (3.2). **N**, from Prop. 2.2, Lemmas 3.1 and 3.2, and
+**3.3 Proposition 3.3** (3.2). Stated (`proposition_3_3`). **N**, from Prop. 2.2, Lemmas 3.1 and
+3.2, and
 `E cosh(μ(X̃ - c)) ≤ cosh(μc) e^{μ²σ̃²/2}`.
 
 **3.4 Lemma 3.4.**
-- (i) **N** from **C**-B3, independence and Hölder.
+- (i) Stated (`lemma_3_4_i`). **N** from **C**-B3, independence and Hölder (Mathlib's
+  `ENNReal`-valued `MeasureTheory.lintegral_prod_norm_pow_le` is the finite Hölder inequality
+  needed).
 - (ii) **L** (`proof_lemma_3_4_ii`).
 - (iii) **L** (`proof_lemma_3_4_iii` in `MertensNote/Proofs/PartialSummation.lean`), from
   `Inputs.PsiBoundRS62`, a copy of the conclusion of **I** `RosserSchoenfeld1962.v1`. The summation
