@@ -1,0 +1,30 @@
+# The Montgomery–Vaughan weighted Hilbert inequality: port
+
+`Shan.lean`, `HilbertIdentity.lean` and `HilbertReal.lean` come from Charlie Reams's
+`calr3/ternary-goldbach` (https://github.com/calr3/ternary-goldbach), commit `393d56d`
+(28 November 2026), `TernaryGoldbach/Prelim/`, under the Apache License 2.0. See `NOTICE` here.
+
+That repository is on Lean `v4.35.0` and Mathlib `v4.35.0`. These copies build at IEANTN's versions
+(Lean `v4.34.0-rc2`, Mathlib `71a80585`).
+
+**Changes from the original:**
+- A provenance header at the top of each file.
+- In `HilbertReal.lean`, the two imports `TernaryGoldbach.Prelim.Shan` and
+  `TernaryGoldbach.Prelim.HilbertIdentity` are now `MertensNote.Hilbert.Shan` and
+  `MertensNote.Hilbert.HilbertIdentity`.
+
+Nothing else changed: namespaces, statements and proofs are as in the original.
+
+The main result is `TernaryGoldbach.Prelim.Hilbert.hilbert_weighted`. For a finite set `S` of real
+numbers, with `0 < δ_y ≤ |y − z|` for `z ≠ y`,
+`|∑_{n≠m} conj(w_n) w_m/(n − m)| ≤ 4.66 ∑ |w_n|²/δ_n`. Montgomery and Vaughan's constant is
+`3π/2 = 4.712…`. The proof follows W. Yangjit, arXiv:2203.14950, with a weaker form of Preissmann's
+lemma.
+
+`MV.lean`, which is new here, derives from it:
+- `MertensNote.Inputs.hilbertInequalityMV : HilbertInequalityMV` (D1, constant `3π/2`), by
+  transferring from a finite set of reals to an indexed family;
+- `MertensNote.Inputs.meanValueMV : MeanValueMV` (D2), the mean value theorem used in the proof of
+  Lemma 3.2 of the note.
+
+Both depend only on `propext`, `Classical.choice` and `Quot.sound`.

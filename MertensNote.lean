@@ -7,6 +7,7 @@ import MertensNote.IEANTNZeta
 import MertensNote.Inputs
 import MertensNote.Statement
 import MertensNote.Results
+import MertensNote.Hilbert.MV
 
 /-!
 # The Mertens note: statements

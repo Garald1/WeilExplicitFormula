@@ -57,8 +57,10 @@ Proposed layout (to be agreed with Harald, and then with Tao):
 - The classical inputs are used inside the solution. A1–C2 are being proved by the library chat.
   D1–D2 (Montgomery–Vaughan) come from `calr3/ternary-goldbach` (Apache 2.0):
   `Prelim/HilbertReal.lean` proves the weighted Hilbert inequality with 4.66 in place of 3π/2,
-  following Yangjit (arXiv:2203.14950). It is ported here to IEANTN's versions, and D2 is derived
-  from it. MV74 could also become a standard node of its own; that is for later.
+  following Yangjit (arXiv:2203.14950). It is ported in `MertensNote/Hilbert/` (it built at IEANTN's
+  versions with no changes beyond import paths), and `MertensNote/Hilbert/MV.lean` proves D1 and D2
+  from it: **L**, standard axioms only. MV74 could also become a standard node of its own; that is
+  for later.
 
 ## 1. Section 2: the pointwise bound
 
@@ -148,7 +150,8 @@ the simplest.
 **3.1 Lemma 3.1** (polynomial majorant of `e^x` for `x ≤ S`). **N**, elementary, no inputs. A good
 first target.
 
-**3.2 Lemma 3.2** (the mean value lemma). **N**, from **C**-D2. It also needs:
+**3.2 Lemma 3.2** (the mean value lemma). **N**, from D2 (**L**, `MertensNote.Inputs.meanValueMV`).
+It also needs:
 - the frequencies `log r_e` are distinct, by unique factorization of positive rationals;
 - Parseval on the torus for trigonometric polynomials;
 - `h(e) < N^i`, and `|ĉ(e)| h(e)^{1/4} ≤ d(e)` from the nonnegativity of the coefficients;
@@ -215,8 +218,7 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
 ## 5. Order of work
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
-- **Here:** port `Shan.lean`, `HilbertIdentity.lean` and `HilbertReal.lean` from
-  `calr3/ternary-goldbach` (Lean 4.35.0) to IEANTN's versions, with attribution, and derive D1 and D2.
+- **Here, done (30 Nov):** D1 and D2, from `calr3/ternary-goldbach` (`MertensNote/Hilbert/`).
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
   then proofs in an order that never waits on the library chat:
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 4.4.

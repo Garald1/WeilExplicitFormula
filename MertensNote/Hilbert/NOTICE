@@ -1,0 +1,10 @@
+The files Shan.lean, HilbertIdentity.lean and HilbertReal.lean in this directory are derived from:
+
+Ternary Goldbach in Lean 4
+Copyright 2026 Charlie Reams
+
+A formalization of H. A. Helfgott's proof of the ternary Goldbach conjecture
+(H. A. Helfgott, "The ternary Goldbach problem", arXiv:1501.05438).
+Canonical repository: https://github.com/calr3/ternary-goldbach
+
+licensed under the Apache License, Version 2.0.
