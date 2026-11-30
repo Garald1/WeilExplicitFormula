@@ -14,6 +14,7 @@ import MertensNote.Proofs.PartialSummation
 import MertensNote.Proofs.Asymptotic
 import MertensNote.Proofs.Digamma
 import MertensNote.Proofs.Majorant
+import MertensNote.Proofs.Subgaussian
 
 /-!
 # The Mertens note: statements

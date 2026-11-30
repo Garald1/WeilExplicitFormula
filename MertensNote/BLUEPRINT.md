@@ -189,9 +189,12 @@ It also needs:
 `E cosh(μ(X̃ - c)) ≤ cosh(μc) e^{μ²σ̃²/2}`.
 
 **3.4 Lemma 3.4.**
-- (i) Stated (`lemma_3_4_i`). **N** from **C**-B3, independence and Hölder (Mathlib's
-  `ENNReal`-valued `MeasureTheory.lintegral_prod_norm_pow_le` is the finite Hölder inequality
-  needed).
+- (i) **L** (`proof_lemma_3_4_i` in `MertensNote/Proofs/Subgaussian.lean`), from **C**-B3 taken
+  as a hypothesis. B3 after `jθ ↦ θ` (periodicity) and independence
+  (`MeasureTheory.integral_fintype_prod_eq_prod`) give `E e^{νZ_j} ≤ e^{ν² v_j/2}`. In place of the
+  note's Hölder step, Jensen's inequality for `exp` with weights `√v_j/∑_i √v_i` gives the same
+  bound. Both parts are instances of one lemma, `expect_exp_le`, for an arbitrary coefficient
+  function.
 - (ii) **L** (`proof_lemma_3_4_ii`).
 - (iii) **L** (`proof_lemma_3_4_iii` in `MertensNote/Proofs/PartialSummation.lean`), from
   `Inputs.PsiBoundRS62`, a copy of the conclusion of **I** `RosserSchoenfeld1962.v1`. The summation
@@ -260,7 +263,9 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
 - **Here, done (30 Nov):** D1 and D2, from `calr3/ternary-goldbach` (`MertensNote/Hilbert/`);
   Lemma 3.1, Lemma 3.4 (ii), the `χ`-count; Lemma 3.4 (iii) and Lemma 4.2 (from RS62); Lemma 2.1
-  (from B1) and Lemma 2.4 (from A3). All with the standard axioms only.
+  (from B1), Lemma 2.4 (from A3) and Lemma 3.4 (i) (from B3). All with the standard axioms only.
+- **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
+  `f0ed8c5`), at the ICERM fork's versions; to be ported here.
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
   then proofs in an order that never waits on the library chat:
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2 (done); Lemma 4.4.
