@@ -9,6 +9,8 @@ import MertensNote.Statement
 import MertensNote.Results
 import MertensNote.Hilbert.MV
 import MertensNote.Proofs.Elementary
+import MertensNote.Proofs.PartialSummation
+import MertensNote.Proofs.Asymptotic
 
 /-!
 # The Mertens note: statements

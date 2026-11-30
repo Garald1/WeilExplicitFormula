@@ -22,10 +22,17 @@ the random model of §3:
 - Lemmas 3.1, 3.4 (ii) and 3.4 (iii);
 - the counting fact in the proof of Lemma 4.1, Lemma 4.1 itself, and Lemma 4.2.
 
-Two deliberate departures, each noted in its docstring:
+Departures from the note, each noted in its docstring:
 - Lemma 2.5 excludes `s = 1`, where Lean's `riemannZeta 1` is a junk value.
-- Lemma 3.4 (iii) asks `f` to be `C¹` on `[Y, N]` instead of continuous and piecewise `C¹`. This
-  covers its three uses.
+- Lemma 3.4 (iii) asks only that `f` be non-increasing; the note also asks continuity and piecewise
+  `C¹`. The statement is therefore more general than the note's; the proof (a summation by parts
+  over the integers) does not need the extra hypotheses.
+
+**Correction (30 November).** The first version of Lemma 3.4 (iii) was misparsed. In Lean,
+`∫ y in Y..N, f y + c` is the integral of `f y + c`: the integral's body extends over `+` and `-`
+(a sum's body does not). The statement written as `c₀ * ∫ y in Y..N, f y + (c₀Y - ψ(Y)) f(Y)` thus
+said something other than the note. The integrals are now in parentheses. All the other integrals in
+`Statement.lean`, `Results.lean` and `Inputs.lean` were checked for the same problem; none has it.
 
 Still to be stated:
 - Lemma 3.2, Proposition 3.3 and Lemma 3.4 (i), once the random model is defined (§2 below);
@@ -40,6 +47,9 @@ Each statement was checked numerically (mpmath):
 - Lemma 3.4 (ii) and Lemma 4.2 at sample points;
 - the counting fact, exhaustively modulo 36.
 
+These checks test the mathematics, not Lean's reading of the statement, so they cannot catch a
+misparse like the one above. Proving the statement in Lean is the check that does.
+
 Proposed layout (to be agreed with Harald, and then with Tao):
 
 - **A node for the note** (family name to be decided), with conclusions `theorem_1_1` and
@@ -50,7 +60,7 @@ Proposed layout (to be agreed with Harald, and then with Tao):
   | `WeilExplicitFormula.v1` (MV Theorem 12.13, `q = 1`) | (2.5), Prop. 2.2 | **I**, #290; **L** (library), solution checked locally by Comparator |
   | `ZetaHadamard.v1` (partial fractions of `ζ'/ζ`) | (2.4); C1 | **I**; **L** in the library (881c09b0, 28 Nov), not yet ported (Task 8) |
   | `LowZeroes.v1` (no zeros below 14.1347…) | Lemma 2.5 | **I**, justified numerically; `ZetaZeroLocations.v1` is the Lean route |
-  | `RosserSchoenfeld1962.v1` (`ψ(y) < 1.03883 y`) | Lemmas 3.4(iii), 4.2 | **I**, **L**, verified |
+  | `RosserSchoenfeld1962.v1` (`ψ(y) < 1.03883 y`) | Lemmas 3.4(iii), 4.2 (both **L** here from it) | **I**, **L**, verified; copied as `Inputs.PsiBoundRS62` |
   | new: `|M(x)| ≤ √x` for `1 ≤ x ≤ 10^16` [Hur18; CH25, Lemma 6.7] | Theorem 1.1, `x ≤ 10^16` | to state; citation |
   | new: the numerics of §4.2 (the small certificate) | Theorem 1.1, `10^16 ≤ x ≤ exp(10^40)` | to state; computation first (§5 below) |
 
@@ -164,7 +174,11 @@ It also needs:
 **3.4 Lemma 3.4.**
 - (i) **N** from **C**-B3, independence and Hölder.
 - (ii) **L** (`proof_lemma_3_4_ii`).
-- (iii) **N**: partial summation and **I** `RosserSchoenfeld1962.v1` (`ϑ ≤ ψ < c₀ y`).
+- (iii) **L** (`proof_lemma_3_4_iii` in `MertensNote/Proofs/PartialSummation.lean`), from
+  `Inputs.PsiBoundRS62`, a copy of the conclusion of **I** `RosserSchoenfeld1962.v1`. The summation
+  by parts is over the integers: with `A(y) = ∑_{n ≤ y} a_n ≤ c y`, the potential
+  `Φ(u) = (A(u) - cu) f(u) + c ∫_Y^u f` increases by at least `(A(w) - A(z)) f(w)` from `z` to `w`.
+  Only monotonicity of `f` is used (`sum_mul_le_of_antitoneOn`).
 
 ## 3. Section 4: from `1/ζ` to `M(x)`
 
@@ -180,8 +194,15 @@ It also needs:
   `δ` and Lemma 2.5. `ζ(c₁) ≤ c₁ L` is **C**-C2.
 - The arcs and the segment: elementary integrals.
 
-**4.2 Lemma 4.2** (`max X ≤ ∑ a_n ≤ …`). **N**, from Lemma 3.4(ii)–(iii) (so **I** RS62) and two
-elementary integrals (the one in `α(u)`).
+**4.2 Lemma 4.2** (`max X ≤ ∑ a_n ≤ …`). **L** (`proof_lemma_4_2` in
+`MertensNote/Proofs/Asymptotic.lean`), from `Inputs.PsiBoundRS62`, as in the note:
+- `a_n = Λ(n) f(n)` with `f(y) = y^{-1/2} I(y)`; the summation by parts of 3.4 (iii) at `Y = 2`,
+  plus the term `n = 2` (`ψ(2) = log 2`), gives `∑ a_n ≤ c₀(2f(2) + ∫_2^N f)`;
+- `2f(2)` by Lemma 3.4 (ii);
+- `∫_2^N f`: the `a`-integral is split at `1/4`. For `a ≤ 1/4`, Fubini on `[2, N] × [δ, 1/4]`
+  (continuous integrand), the exact `y`-integral `≤ (32/3) a N^{1/2-a}/(1 - N^{-a})²`, then
+  `∫_δ^{1/4} a N^{-a}/(1 - N^{-a})² da = (α(N^{-δ}) - α(N^{-1/4}))/log² N`, from an explicit
+  antiderivative. For `a ≥ 1/4`, a pointwise bound and `∫_2^N y^{-3/4} ≤ 4N^{1/4}`.
 
 **4.3 Proposition 4.3** (1.5), `L ≥ 10^40`. **N**, from Prop. 2.2, Lemma 4.1, Lemma 4.2 and the
 closed forms of `J_0`, `J_1`. Numerics with huge `L`, such as `L/D² ≥ 2.9·10^35`: monotonicity
@@ -218,10 +239,12 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
 ## 5. Order of work
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
-- **Here, done (30 Nov):** D1 and D2, from `calr3/ternary-goldbach` (`MertensNote/Hilbert/`).
+- **Here, done (30 Nov):** D1 and D2, from `calr3/ternary-goldbach` (`MertensNote/Hilbert/`);
+  Lemma 3.1, Lemma 3.4 (ii), the `χ`-count; Lemma 3.4 (iii) and Lemma 4.2 (from RS62). All with
+  the standard axioms only.
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
   then proofs in an order that never waits on the library chat:
-  1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 4.4.
+  1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2 (done); Lemma 4.4.
   2. Lemma 2.1 and Lemma 3.2, taking B1 and D2 as hypotheses.
   3. Prop. 2.2 (hypotheses `WeilExplicitFormula.v1`, `ZetaHadamard.v1`, A1, A2, B2).
   4. Prop. 3.3, Lemma 2.4, Lemma 2.5, Lemma 4.1, Lemma 4.2, Prop. 4.3.

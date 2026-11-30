@@ -10,7 +10,6 @@ import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Calculus.ContDiff.Defs
 import MertensNote.IEANTNZeta
 import MertensNote.Statement
 
@@ -19,7 +18,7 @@ import MertensNote.Statement
 
 Lean statements of the results of §§2–4 that do not involve the random model of §3. Lemma 3.2,
 Proposition 3.3 and Lemma 3.4 (i) need a definition of that model, which is still to be decided; see
-`blueprint/MertensNote.md`, §2. Lemma 4.4 is stated together with the certificate.
+`MertensNote/BLUEPRINT.md`, §2. Lemma 4.4 is stated together with the certificate.
 
 Each `def … : Prop` is a statement; the proofs come later. Where a statement departs from the note,
 its docstring says so.
@@ -141,16 +140,16 @@ def lemma_3_4_ii : Prop :=
 
 /-- **Lemma 3.4 (iii).** Let `1 ≤ Y < N` and `f : [Y, N] → [0, ∞)` non-increasing with `f(N) = 0`.
 Then, with `c₀ = 1.03883`, `∑_{Y<n<N} Λ(n) f(n) ≤ c₀ ∫_Y^N f + (c₀Y - ψ(Y)) f(Y)`, and the same for
-`∑_{Y<p<N} (log p) f(p)` with `ϑ(Y)` in place of `ψ(Y)`. The note asks `f` to be continuous and
-piecewise `C¹`; this statement asks it to be `C¹` on `[Y, N]`, which covers the three uses (in
-Lemma 4.2 and §4.2 (c)). -/
+`∑_{Y<p<N} (log p) f(p)` with `ϑ(Y)` in place of `ψ(Y)`. The note also asks `f` to be continuous and
+piecewise `C¹`; this statement does not, since a summation by parts over the integers needs only
+monotonicity. -/
 def lemma_3_4_iii : Prop :=
-  ∀ (Y N : ℝ) (f : ℝ → ℝ), 1 ≤ Y → Y < N → ContDiffOn ℝ 1 f (Set.Icc Y N) →
+  ∀ (Y N : ℝ) (f : ℝ → ℝ), 1 ≤ Y → Y < N →
     AntitoneOn f (Set.Icc Y N) → (∀ y ∈ Set.Icc Y N, 0 ≤ f y) → f N = 0 →
     (∑ n ∈ Finset.Ioo ⌊Y⌋₊ ⌈N⌉₊, ArithmeticFunction.vonMangoldt n * f n ≤
-        1.03883 * ∫ y in Y..N, f y + (1.03883 * Y - Chebyshev.psi Y) * f Y) ∧
+        1.03883 * (∫ y in Y..N, f y) + (1.03883 * Y - Chebyshev.psi Y) * f Y) ∧
     ∑ p ∈ (Finset.Ioo ⌊Y⌋₊ ⌈N⌉₊).filter Nat.Prime, Real.log p * f p ≤
-        1.03883 * ∫ y in Y..N, f y + (1.03883 * Y - Chebyshev.theta Y) * f Y
+        1.03883 * (∫ y in Y..N, f y) + (1.03883 * Y - Chebyshev.theta Y) * f Y
 
 /-! ## Section 4 -/
 

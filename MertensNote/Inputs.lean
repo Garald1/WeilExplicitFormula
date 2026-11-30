@@ -7,6 +7,7 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import Mathlib.NumberTheory.Chebyshev
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import MertensNote.IEANTNZeta
@@ -15,9 +16,10 @@ import MertensNote.IEANTNZeta
 # Classical inputs of the Mertens note
 
 The note is *Explicit bounds for the Mertens function under the Riemann hypothesis* (Claude, version
-of 27 November 2026). These are the classical facts it uses without proof, other than those already
+of 27 November 2026). §§A–D are the classical facts it uses without proof, other than those already
 in IEANTN (Montgomery–Vaughan's Theorem 12.13 for `q = 1`, the partial fractions of `ζ'/ζ`,
-Rosser–Schoenfeld's `ψ(x) < 1.03883 x`, the height of the first zero) and Hurst's computation.
+Rosser–Schoenfeld's `ψ(x) < 1.03883 x`, the height of the first zero) and Hurst's computation. §E
+copies the IEANTN conclusions as the proofs come to need them.
 
 Statements only, Mathlib-only apart from IEANTN's zeta vocabulary. Every statement that could be
 satisfied by a junk value (a Bochner integral of a non-integrable function is `0`) carries the
@@ -141,5 +143,15 @@ def MeanValueMV : Prop :=
       ∀ t₁ ℓ : ℝ, 0 ≤ ℓ →
         ∫ t in t₁..t₁ + ℓ, ‖∑ r ∈ s, u r * Complex.exp (I * lam r * t)‖ ^ 2 ≤
           ℓ * ∑ r ∈ s, ‖u r‖ ^ 2 + 3 * π * ∑ r ∈ s, ‖u r‖ ^ 2 / δ r
+
+/-! ## E. Inputs that are IEANTN nodes
+
+Copies of IEANTN conclusions, so that this library need not depend on IEANTN. Each must stay
+identical to the conclusion it copies. -/
+
+/-- **E1** [RS62, Theorem 12] (proofs of Lemmas 3.4 (iii) and 4.2): `ψ(x) < 1.03883 x` for every
+real `x > 0`. A copy of IEANTN's `RosserSchoenfeld1962.v1.equation_3_35`. -/
+def PsiBoundRS62 : Prop :=
+  ∀ x : ℝ, 0 < x → Chebyshev.psi x < 1.03883 * x
 
 end MertensNote.Inputs
