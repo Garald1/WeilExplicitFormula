@@ -8,6 +8,7 @@ import MertensNote.Inputs
 import MertensNote.Statement
 import MertensNote.Results
 import MertensNote.Hilbert.MV
+import MertensNote.Proofs.Elementary
 
 /-!
 # The Mertens note: statements

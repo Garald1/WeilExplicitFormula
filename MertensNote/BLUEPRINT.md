@@ -147,8 +147,8 @@ or iterated averages over `[0, 2π]`. Every use is either a trigonometric polyno
 Parseval) or a product over primes (§3.1: independence), so the iterated-average definition may be
 the simplest.
 
-**3.1 Lemma 3.1** (polynomial majorant of `e^x` for `x ≤ S`). **N**, elementary, no inputs. A good
-first target.
+**3.1 Lemma 3.1** (polynomial majorant of `e^x` for `x ≤ S`). **L** (`proof_lemma_3_1` in
+`MertensNote/Proofs/Elementary.lean`), by comparing the series of `cosh` term by term.
 
 **3.2 Lemma 3.2** (the mean value lemma). **N**, from D2 (**L**, `MertensNote.Inputs.meanValueMV`).
 It also needs:
@@ -163,7 +163,7 @@ It also needs:
 
 **3.4 Lemma 3.4.**
 - (i) **N** from **C**-B3, independence and Hölder.
-- (ii) **N**, elementary.
+- (ii) **L** (`proof_lemma_3_4_ii`).
 - (iii) **N**: partial summation and **I** `RosserSchoenfeld1962.v1` (`ϑ ≤ ψ < c₀ y`).
 
 ## 3. Section 4: from `1/ζ` to `M(x)`
@@ -174,7 +174,7 @@ It also needs:
   circular segment lies in a large disc inside the half-plane, and
   `DifferentiableOn.isExactOn_ball` (Mathlib) gives a primitive there.
 - Bounds for `G`: `|μ| ≤ χ` (neither 4 nor 9 divides `n`). "At most `(2/3)m + 2` of `m` consecutive
-  integers" is a finite check modulo 36 (`decide`). `1/ζ = ∑ μ(n) n^{-s}` for `Re s > 1` gives `H`.
+  integers" is **L** (`proof_chi_count`: periodicity modulo 36, then a kernel-checked finite check). `1/ζ = ∑ μ(n) n^{-s}` for `Re s > 1` gives `H`.
 - The strip bound: Hadamard's three lines (Mathlib, `Analysis/Complex/Hadamard.lean`), applied to
   `f(s) = x^s (2π/(s + 2π - σ))^κ / ζ(s)`. It is bounded on the strip by Prop. 2.2 with variable
   `δ` and Lemma 2.5. `ζ(c₁) ≤ c₁ L` is **C**-C2.
