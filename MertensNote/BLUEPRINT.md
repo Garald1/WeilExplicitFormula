@@ -1,0 +1,236 @@
+# Blueprint: formalizing the Mertens note
+
+*Explicit bounds for the Mertens function under the Riemann hypothesis* (Claude), the version of
+27 November 2026 (18 pages; the PDF Harald attached on 30 November). This file maps every step of the
+note to what it needs and to where it stands. Numbering is the note's.
+
+Legend: **I** = an IEANTN node (statement in IEANTN); **L** = proved in Lean (in the library or a
+package); **C** = a classical input, stated in `MertensNote/Inputs.lean` (A1–C2 are the library chat's task,
+`MertensNote/TASK_classical_inputs.md`; D1–D2 are ported here, see below); **N** = the note's own argument, to be formalized here;
+**#** = numerics.
+
+## 0. The target, and the shape in IEANTN
+
+`MertensNote/Statement.lean` (compiled at IEANTN's versions, Lean `v4.34.0-rc2`, Mathlib `71a80585`)
+states Theorem 1.1 as two propositions: `theorem_1_1` (1.4), with the five values of `c`, and
+`theorem_1_1_tail` (1.5). Both have RH (Mathlib's `RiemannHypothesis`) as hypothesis. `mertens x` is
+`∑_{1 ≤ n ≤ ⌊x⌋} μ(n)`; in IEANTN it would be a new Vocabulary definition.
+
+`MertensNote/Results.lean` states, the same way, the numbered results of §§2–4 that do not involve
+the random model of §3:
+- Lemma 2.1, identity (2.4), Proposition 2.2, Lemmas 2.4 and 2.5;
+- Lemmas 3.1, 3.4 (ii) and 3.4 (iii);
+- the counting fact in the proof of Lemma 4.1, Lemma 4.1 itself, and Lemma 4.2.
+
+Two deliberate departures, each noted in its docstring:
+- Lemma 2.5 excludes `s = 1`, where Lean's `riemannZeta 1` is a junk value.
+- Lemma 3.4 (iii) asks `f` to be `C¹` on `[Y, N]` instead of continuous and piecewise `C¹`. This
+  covers its three uses.
+
+Still to be stated:
+- Lemma 3.2, Proposition 3.3 and Lemma 3.4 (i), once the random model is defined (§2 below);
+- (4.2) and Lemma 4.4, together with the certificate (§4).
+
+Each statement was checked numerically (mpmath):
+- Lemma 2.1 at sample `a`, `N`, `n`;
+- (2.4) with 600 zeros, to `4·10^{-8}` after the tail;
+- Proposition 2.2 at three values of `t`;
+- Lemma 2.4 on a grid;
+- Lemma 3.1 on 20 000 random cases;
+- Lemma 3.4 (ii) and Lemma 4.2 at sample points;
+- the counting fact, exhaustively modulo 36.
+
+Proposed layout (to be agreed with Harald, and then with Tao):
+
+- **A node for the note** (family name to be decided), with conclusions `theorem_1_1` and
+  `theorem_1_1_tail`. It imports:
+
+  | Input | Used in | Status |
+  |---|---|---|
+  | `WeilExplicitFormula.v1` (MV Theorem 12.13, `q = 1`) | (2.5), Prop. 2.2 | **I**, #290; **L** (library), solution checked locally by Comparator |
+  | `ZetaHadamard.v1` (partial fractions of `ζ'/ζ`) | (2.4); C1 | **I**; **L** in the library (881c09b0, 28 Nov), not yet ported (Task 8) |
+  | `LowZeroes.v1` (no zeros below 14.1347…) | Lemma 2.5 | **I**, justified numerically; `ZetaZeroLocations.v1` is the Lean route |
+  | `RosserSchoenfeld1962.v1` (`ψ(y) < 1.03883 y`) | Lemmas 3.4(iii), 4.2 | **I**, **L**, verified |
+  | new: `|M(x)| ≤ √x` for `1 ≤ x ≤ 10^16` [Hur18; CH25, Lemma 6.7] | Theorem 1.1, `x ≤ 10^16` | to state; citation |
+  | new: the numerics of §4.2 (the small certificate) | Theorem 1.1, `10^16 ≤ x ≤ exp(10^40)` | to state; computation first (§5 below) |
+
+- The classical inputs are used inside the solution. A1–C2 are being proved by the library chat.
+  D1–D2 (Montgomery–Vaughan) come from `calr3/ternary-goldbach` (Apache 2.0):
+  `Prelim/HilbertReal.lean` proves the weighted Hilbert inequality with 4.66 in place of 3π/2,
+  following Yangjit (arXiv:2203.14950). It is ported here to IEANTN's versions, and D2 is derived
+  from it. MV74 could also become a standard node of its own; that is for later.
+
+## 1. Section 2: the pointwise bound
+
+Notation: `P_a(x) = a/(a² + x²)`; `F̂(ξ) = ∫ F(x) e^{-2πixξ} dx`.
+
+**2.1 Lemma 2.1** (CCM19, Lemma 9). `M_a = M_{a,N}` is entire, `M_a ≥ P_a` on `ℝ`,
+`(1/π) M̂_a(log n/2π) = (n^{-a} - n^a N^{-2a})/(1 - N^{-a})²` for `1 ≤ n ≤ N` and `0` for `n ≥ N`;
+`∫(M_a - P_a) = 2πN^{-a}/(1 - N^{-a})`. **N**, from **C**-B1.
+- Entire: the second factor vanishes at `z = ±ia` (removable singularities). In Lean, state it as
+  "there is an entire function equal to the formula wherever `a² + z² ≠ 0`".
+- `M̂_a` from `sin² y = 1/2 - (e^{2iy} + e^{-2iy})/4`: modulation shifts of `P̂_a(ξ) = πe^{-2πa|ξ|}`
+  (B1). For `|ξ| ≥ log N/2π` the three terms cancel because `cosh(a log N) - 1 = 2 sinh²(a log N/2)`.
+  The values at `ξ = log n/2π` follow with `1/(4 sinh²(a log N/2)) = N^{-a}/(1 - N^{-a})²`.
+
+**2.2 Identity (2.4).** For `δ' > δ > 0` and `t` real, with `s = 1/2 + δ + it`, `s' = 1/2 + δ' + it`
+and `g(x) = ∫_δ^{δ'} P_a(x) da`:
+`log(1/|ζ(s)|) = log(1/|ζ(s')|) + ∑_γ g(t - γ) + log|s(s-1)/(s'(s'-1))| + ((δ'-δ)/2) log π + log|Γ(s/2)/Γ(s'/2)|`.
+**N** from **I** `ZetaHadamard.v1` and RH:
+- integrate the real part of the partial-fraction identity along the horizontal segment from `s` to
+  `s'`;
+- under RH, `Re 1/(σ + it - ρ) = P_{σ-1/2}(t - γ) ≥ 0`, so Tonelli exchanges sum and integral;
+- the `ψ`-term integrates to `log|Γ|` (Mathlib: `Complex.digamma = logDeriv Gamma`).
+
+**2.3 The functions `m`, `g`, `w`.** `m = ∫_δ^{δ'} M_a da = g + w`, with `w(z) = sin²(z log N/2) W(z)`
+and `W(z) = ∫_δ^{δ'} a da/((a² + z²) sinh²(a log N/2))`. Needed: `m` real on `ℝ`, `m > 0` and `w ≥ 0`
+there, `m = O((1 + |z|)^{-2})` in horizontal strips, `m̂` supported in `|x| ≤ log N/2π`, continuous
+and Lipschitz. **N**, from 2.1.
+- Simplest in Lean: define `m` on `ℂ` as the inverse Fourier transform of `m̂`, an explicit compactly
+  supported function. That makes `m` entire. Then show that it agrees with the formula `g + w` off
+  the imaginary axis, which covers the points `t ± i/2` with `t > 0` that the proof uses.
+
+**2.4 The explicit formula (2.5)** for `h(z) = m(t - z)`. The note uses [CCM19, Lemma 8]. Here: **I**
+`WeilExplicitFormula.v1` applied to `F(x) = e^{2πitx} m̂(x)`, as in the note's parenthetical remark:
+- `F` satisfies the hypotheses for every `δ₀` (lemma E0 of the 12.13 blueprint, **L** in the
+  library).
+- Under RH, `Φ(ρ) = m(t - γ)` by Fourier inversion. The sum converges absolutely (`m ≥ 0`, decay
+  `|z|^{-2}`), so the node's symmetric limit is the full sum.
+- `Φ(0) + Φ(1) = m(t - i/2) + m(t + i/2) = 2 Re m(t + i/2)`.
+- The prime sum: `m̂` is real and even, so `F(x) + F(-x) = 2 cos(2πtx) m̂(x)`.
+- The `Γ`-terms: **C**-A1 (Gauss's integral) and Tonelli: after `ψ(1/4)` is split off, the integrand
+  `m(t-u) e^{-w/4}(1 - cos(uw/2))/(1 - e^{-w})` is nonnegative; substitute `w = 4πx`.
+
+**2.5 The `g`-terms.** Three facts:
+- `2 Re g(t + i/2) = log|s'(s'-1)| - log|s(s-1)|`, because `δ² + (t + i/2)² = (s-1)s̄`;
+- `ĝ(0) = π(δ' - δ)`;
+- `(1/2π)∫ g(t - u) φ(u) du = log|Γ(s'/2)/Γ(s/2)|`, with `φ(u) = Re ψ(1/4 + iu/2)`. This one is
+  **C**-A2 integrated over `a`, with the fundamental theorem of calculus for `log|Γ|`.
+
+Together they cancel the last three terms of (2.4). **N**.
+
+**2.6 Identity (2.6) and `δ' → ∞`.** `log|ζ(s')| → 0` (from the Dirichlet series, `ζ(s') → 1`), and
+`I_n^{(δ')} → I_n` by monotone and dominated convergence. **N**.
+
+**2.7 Bounds (i)–(iii), giving (2.2).** **N**. They use Lemma 2.4, `(1/2π)∫w = κ` (from 2.1),
+**C**-B2 (`∫ P_a(v)√|v| dv = π√(2a)`), `log(1 + y) ≤ √y`, `|sin²(z log N/2)| ≤ cosh²(log N/4)` for
+`Im z = 1/2`, and `|a² + z²| ≥ t²`.
+
+**2.8 After Proposition 2.2.** The closed forms of `J_0` and `J_1`, used in Prop. 4.3, and
+`J_{1/2} ≤ √(J_0 J_1)` (Cauchy–Schwarz). **N**. The series (2.3) is used only in the numerics.
+
+**2.9 Lemma 2.4** `Re ψ(1/4 + iy) ≤ log(1/4 + |y|)`. **N** (Appendix A), from **C**-A3 (Binet,
+differentiated, and `∫₀^∞ t/(e^{2πt}-1) dt = 1/24`), then elementary inequalities on
+`y ≤ 1/4`, `1/4 < y ≤ 5/8`, `5/8 ≤ y ≤ 0.7` and `y > 0.7`.
+
+**2.10 Lemma 2.5** `|ζ(σ+it)|^{-1} ≤ Z_0 = 16.34` for `1/2 < σ ≤ 1`, `|t| ≤ e²`. **N**:
+- (2.4) with `δ' = 3/2`;
+- **C**-C2 (`|ζ(2+it)|^{-1} ≤ ζ(2)/ζ(4) = 15/π²`; Mathlib has `riemannZeta_two`, `riemannZeta_four`);
+- **C**-A5 and the fundamental theorem of calculus, which give `(3/4) log π + log Γ(1/4)`;
+- `g(x) ≤ (9/8) x^{-2}`;
+- **I** `LowZeroes.v1` (`|γ| ≥ γ₁`) and **C**-C1 (`∑ 1/(1/4 + γ²) = 2 + γ_E - log 4π`).
+
+**Numerics:** the note has `0.418591 + 0.858548 + 1.288023 + 0.228445 = 2.793607 < log 16.34`.
+- The exact sum of the four terms is `2.7936053…` and `log 16.34 = 2.7936161…`, a margin of
+  `1.1·10^{-5}`. So each term is needed to about `2·10^{-6}`; the note's rounded values themselves
+  are tighter (the fourth holds with a margin of `4·10^{-8}`) but need not be reproduced.
+- This needs `γ_E` and `log Γ(1/4)` to 7 digits: **C**-A4 (for instance at `x ≈ 21`, with `H_20`,
+  and at `x ≈ 6.25`, with `Γ(x + 1) = xΓ(x)`), plus bounds for `π`, `log` and `exp`.
+
+## 2. Section 3: averaging over `t`
+
+**Design point (decide early).** The random model: `θ = (θ_p)_{p<N}` uniform on `(ℝ/2πℤ)^{#primes}`,
+and `E` the expectation. In Lean, the normalized Haar measure on a finite product of `AddCircle (2π)`,
+or iterated averages over `[0, 2π]`. Every use is either a trigonometric polynomial (Lemma 3.2:
+Parseval) or a product over primes (§3.1: independence), so the iterated-average definition may be
+the simplest.
+
+**3.1 Lemma 3.1** (polynomial majorant of `e^x` for `x ≤ S`). **N**, elementary, no inputs. A good
+first target.
+
+**3.2 Lemma 3.2** (the mean value lemma). **N**, from **C**-D2. It also needs:
+- the frequencies `log r_e` are distinct, by unique factorization of positive rationals;
+- Parseval on the torus for trigonometric polynomials;
+- `h(e) < N^i`, and `|ĉ(e)| h(e)^{1/4} ≤ d(e)` from the nonnegativity of the coefficients;
+- the gap `|log r_e - log r_{e'}| > 1/(2 h(e)^{1/2} N^{i/2})`;
+- the layer-cake formula for non-increasing `ω`.
+
+**3.3 Proposition 3.3** (3.2). **N**, from Prop. 2.2, Lemmas 3.1 and 3.2, and
+`E cosh(μ(X̃ - c)) ≤ cosh(μc) e^{μ²σ̃²/2}`.
+
+**3.4 Lemma 3.4.**
+- (i) **N** from **C**-B3, independence and Hölder.
+- (ii) **N**, elementary.
+- (iii) **N**: partial summation and **I** `RosserSchoenfeld1962.v1` (`ϑ ≤ ψ < c₀ y`).
+
+## 3. Section 4: from `1/ζ` to `M(x)`
+
+**4.1 Lemma 4.1** (Newman's contour). **N**:
+- (4.1): the residue of `G(s)K(s)` at `0` (Mathlib's circle integrals; `G` is a finite sum).
+- Replacing the arc `C₊` by the segment: `K/ζ` is holomorphic on `Re s > 1/2` under RH. The
+  circular segment lies in a large disc inside the half-plane, and
+  `DifferentiableOn.isExactOn_ball` (Mathlib) gives a primitive there.
+- Bounds for `G`: `|μ| ≤ χ` (neither 4 nor 9 divides `n`). "At most `(2/3)m + 2` of `m` consecutive
+  integers" is a finite check modulo 36 (`decide`). `1/ζ = ∑ μ(n) n^{-s}` for `Re s > 1` gives `H`.
+- The strip bound: Hadamard's three lines (Mathlib, `Analysis/Complex/Hadamard.lean`), applied to
+  `f(s) = x^s (2π/(s + 2π - σ))^κ / ζ(s)`. It is bounded on the strip by Prop. 2.2 with variable
+  `δ` and Lemma 2.5. `ζ(c₁) ≤ c₁ L` is **C**-C2.
+- The arcs and the segment: elementary integrals.
+
+**4.2 Lemma 4.2** (`max X ≤ ∑ a_n ≤ …`). **N**, from Lemma 3.4(ii)–(iii) (so **I** RS62) and two
+elementary integrals (the one in `α(u)`).
+
+**4.3 Proposition 4.3** (1.5), `L ≥ 10^40`. **N**, from Prop. 2.2, Lemma 4.1, Lemma 4.2 and the
+closed forms of `J_0`, `J_1`. Numerics with huge `L`, such as `L/D² ≥ 2.9·10^35`: monotonicity
+arguments plus a few interval evaluations.
+
+**4.4 (4.2) and Lemma 4.4** (one parameter set on a whole interval of `L`). **N**: monotonicity in `L`.
+
+**4.5 Theorem 1.1.**
+- `10^16 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 816 intervals of the small certificate, with the
+  numerics node.
+- `log x ≥ 10^40`: Prop. 4.3.
+- `x ≤ 10^16`: the Hurst node.
+
+## 4. Numerics (§4.2 of the note)
+
+The small certificate has 14 parameter sets, 816 intervals `[L₁, L₂]` and 167 pairs `(N, δ)`. It
+splits into two parts, as the note says:
+- **The model claims for the 167 pairs:** enclosures of `κ`, `J_{1/2}`, `J_1` and
+  `2 log cosh(log N/4)`, and upper bounds for `S*`, `σ̃` and `log G(λ)` for `λ = ±1, ±λ_j` (664
+  values of `G`). They need the primes up to `2·10^7`, and Lemma 3.4(iii) beyond for 91 pairs.
+- **The rest**, now checked by the Python program of under 500 lines (decimal interval arithmetic):
+  `M_j`, `E_j`, `C_j`, `F_j`, `ω_j`, `Δ`, the bound `G` on each interval, and coverage. The awkward
+  points are exp and log at huge arguments and `log k!` via Robbins.
+
+**Proposal.**
+- First, a numerics node whose conclusions are the model claims, stated in terms of `N`, `δ` and the
+  definitions of §§2–3, and justified by computation (Arb).
+- Then the rest proved in Lean, from the certificate file: it is elementary, and it is what turns the
+  model claims into Theorem 1.1 on `[16 log 10, 10^40]`.
+- The model claims in Lean (sieve to `2·10^7`, bins, trapezoidal rule) are a later project.
+
+I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`) when we get there.
+
+## 5. Order of work
+
+- **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
+- **Here:** port `Shan.lean`, `HilbertIdentity.lean` and `HilbertReal.lean` from
+  `calr3/ternary-goldbach` (Lean 4.35.0) to IEANTN's versions, with attribution, and derive D1 and D2.
+- **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
+  then proofs in an order that never waits on the library chat:
+  1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 4.4.
+  2. Lemma 2.1 and Lemma 3.2, taking B1 and D2 as hypotheses.
+  3. Prop. 2.2 (hypotheses `WeilExplicitFormula.v1`, `ZetaHadamard.v1`, A1, A2, B2).
+  4. Prop. 3.3, Lemma 2.4, Lemma 2.5, Lemma 4.1, Lemma 4.2, Prop. 4.3.
+  5. The assembly.
+- **Laptop (later):** Task 8, `ZetaZeroLocations.v1`, the ports of the library chat's commits to
+  IEANTN's versions.
+
+## 6. Decisions for Harald
+
+1. Where the code lives: branch `mertens-note` of `Garald1/WeilExplicitFormula` (agreed on
+   30 November), library `MertensNote`.
+2. The family name and source of the IEANTN node. This depends on whether the note becomes a paper
+   or an appendix to Chirre–Helfgott. The Lean work does not depend on it.
+3. Numerics: a computation-justified node first, as proposed in §4?

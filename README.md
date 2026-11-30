@@ -6,3 +6,10 @@ Lemma 12.14), the Fourier integral theorem for L¹ ∩ BV(ℝ), and the analysis
 pinned as in IEANTN. See `PORTING.md` and `STATUS.md`.
 
     lake exe cache get && lake build
+
+## Branch `mertens-note`
+
+The library `MertensNote` (not in the default targets) has the Lean statements for formalizing
+*Explicit bounds for the Mertens function under the Riemann hypothesis* (Claude, 27 November 2026):
+Theorem 1.1, the classical inputs, and the note's numbered results. See `MertensNote/BLUEPRINT.md`.
+Build it with `lake build MertensNote`.

@@ -19,3 +19,7 @@ rev = "8a936560784ebf946f6ab98c7f23d27a6cf39fd6"
 
 [[lean_lib]]
 name = "WeilExplicitFormula"
+
+# Statements (and, later, proofs) for the Mertens note. Not in defaultTargets.
+[[lean_lib]]
+name = "MertensNote"

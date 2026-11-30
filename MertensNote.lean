@@ -1,0 +1,16 @@
+/-
+Copyright (c) 2026 IEANTN contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Harald Helfgott
+-/
+import MertensNote.IEANTNZeta
+import MertensNote.Inputs
+import MertensNote.Statement
+import MertensNote.Results
+
+/-!
+# The Mertens note: statements
+
+Lean statements for the formalization of *Explicit bounds for the Mertens function under the Riemann
+hypothesis* (Claude, version of 27 November 2026). See `MertensNote/BLUEPRINT.md`.
+-/
