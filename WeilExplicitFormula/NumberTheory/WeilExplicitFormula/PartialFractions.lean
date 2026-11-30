@@ -64,6 +64,12 @@ noncomputable section
 
 namespace WeilExplicitFormula
 
+/-- Mathlib's `logDeriv_mul`, for `fun z ↦ f z * g z` (as in `Xi.lean`). -/
+private theorem logDeriv_fun_mul' {f g : ℂ → ℂ} (x : ℂ) (hf : f x ≠ 0) (hg : g x ≠ 0)
+    (hdf : DifferentiableAt ℂ f x) (hdg : DifferentiableAt ℂ g x) :
+    logDeriv (fun z ↦ f z * g z) x = logDeriv f x + logDeriv g x :=
+  logDeriv_mul x hf hg hdf hdg
+
 /-- **The partial-fraction expansion of `ζ'/ζ`, in paired form**: the statement of IEANTN's
 `ZetaHadamard.v1.logDeriv_partial_fractions`, verbatim. -/
 def LogDerivPartialFractions : Prop :=
@@ -655,7 +661,7 @@ theorem exists_local_rep (z₀ : ℂ) : ∃ ε > 0, ∃ h : ℂ → ℂ, Differe
           apply hwZ
           rw [mem_ntZeros_iff_riemannXi, hfac w (mem_ball_self hε), sub_self,
             zero_pow hm0.ne', zero_mul]
-        rw [hl, logDeriv_mul (f := fun u ↦ (u - z₀) ^ m) (g := g) w
+        rw [hl, logDeriv_fun_mul' (f := fun u ↦ (u - z₀) ^ m) (g := g) w
           (pow_ne_zero m (sub_ne_zero.2 hwz)) (hg0 w hwε) (by fun_prop) hgw,
           logDeriv_fun_pow (f := fun u : ℂ ↦ u - z₀) (x := w) (by fun_prop) m,
           logDeriv_sub_const]
@@ -753,7 +759,7 @@ theorem riemannXi_eq_Gamma_add_one {u : ℂ} (hu1 : u ≠ 1) (hu : riemannZeta u
     · apply hu
       rw [hn]
       have := riemannZeta_neg_two_mul_nat_add_one n
-      convert this using 2
+      convert! this using 2
       push_cast
       ring
   have hΛ : completedRiemannZeta u = Gammaℝ u * riemannZeta u := by
@@ -793,10 +799,10 @@ theorem logDeriv_riemannXi_eq_zetaH {z : ℂ} (hz1 : z ≠ 1) (hz : riemannZeta 
   have hlog : logDeriv riemannXi z = logDeriv (fun u ↦
       (u - 1) * (π : ℂ) ^ (-u / 2) * Complex.Gamma (u / 2 + 1) * riemannZeta u) z := by
     rw [logDeriv_apply, logDeriv_apply, hev.deriv_eq, hev.eq_of_nhds]
-  rw [hlog, logDeriv_mul (f := fun u ↦ (u - 1) * (π : ℂ) ^ (-u / 2) * Complex.Gamma (u / 2 + 1))
+  rw [hlog, logDeriv_fun_mul' (f := fun u ↦ (u - 1) * (π : ℂ) ^ (-u / 2) * Complex.Gamma (u / 2 + 1))
       z (mul_ne_zero (mul_ne_zero hs1 hc0) hΓ0) hz (hd2.mul hΓd) (differentiableAt_riemannZeta hz1),
-    logDeriv_mul (f := fun u ↦ (u - 1) * (π : ℂ) ^ (-u / 2)) z (mul_ne_zero hs1 hc0) hΓ0 hd2 hΓd,
-    logDeriv_mul (f := fun u : ℂ ↦ u - 1) z hs1 hc0 (by fun_prop) hd1.differentiableAt]
+    logDeriv_fun_mul' (f := fun u ↦ (u - 1) * (π : ℂ) ^ (-u / 2)) z (mul_ne_zero hs1 hc0) hΓ0 hd2 hΓd,
+    logDeriv_fun_mul' (f := fun u : ℂ ↦ u - 1) z hs1 hc0 (by fun_prop) hd1.differentiableAt]
   have e1 : logDeriv (fun u : ℂ ↦ u - 1) z = 1 / (z - 1) := logDeriv_sub_const 1 z
   have e2 : logDeriv (fun u : ℂ ↦ (π : ℂ) ^ (-u / 2)) z = -(Real.log π / 2) := by
     rw [logDeriv_apply, hd1.deriv, ← ofReal_log Real.pi_pos.le]
@@ -1542,7 +1548,7 @@ theorem logDeriv_partial_fractions : LogDerivPartialFractions := by
   have hwZ := riemannXi_ne_zero_of_riemannZeta_ne_zero hw
   have h := (hasSum_zeroSum hsZ).sub (hasSum_zeroSum hwZ)
   rw [zeroSum_eq_zetaH_sub hs1 hs, zeroSum_eq_zetaH_sub hw1 hw] at h
-  convert h using 1
+  convert! h using 1
   · funext ρ
     simp only [zeroTerm]
     ring

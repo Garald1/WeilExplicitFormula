@@ -23,6 +23,12 @@ unchanged. The `DivergenceTheorem` fixes of `mv-lemma-12-14` are not ported.
     are `.fun_smul`.
   - `leftLim_eq_of_tendsto` and `rightLim_eq_of_tendsto` take the `NeBot` hypothesis as an instance.
   - One `convert` → `convert!` (see the library's item 1), and one `simpa` replaced by `tendsto_id`.
+- `PartialFractions.lean` and the addition to `GoodHeights.lean` (`exists_good_height_margin_of`,
+  `exists_good_height_margin`), from `mv-lemma-12-14` at `881c09b0` (verbatim in one commit, then
+  ported):
+  - imports of `Mathlib.NumberTheory.WeilExplicitFormula.X` become `WeilExplicitFormula.NumberTheory.WeilExplicitFormula.X`;
+  - two `convert` → `convert!` (lines 756 and 1545 of the ported file);
+  - `logDeriv_mul` for `fun u ↦ f u * g u` → a private `logDeriv_fun_mul'`, as in `Xi.lean` (four uses).
 - `WeilExplicitFormula.riemannZeta_conj` (for s ≠ 1, in `Xi.lean`) is kept: no clash with Mathlib's
   root `riemannZeta_conj`.
 
