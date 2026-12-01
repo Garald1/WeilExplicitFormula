@@ -34,6 +34,8 @@ import MertensNote.Classical.Zeta
 import MertensNote.Discharge
 import MertensNote.Proofs.Bound42
 import MertensNote.Proofs.Lemma44
+import MertensNote.Proofs.WeightJ
+import MertensNote.Proofs.Prop43
 
 /-!
 # The Mertens note: statements

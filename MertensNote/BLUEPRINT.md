@@ -19,7 +19,8 @@ states Theorem 1.1 as two propositions: `theorem_1_1` (1.4), with the five value
 
 `MertensNote/Results.lean` states, the same way, the numbered results of §§2–4 that do not involve
 the random model of §3:
-- Lemma 2.1, identity (2.4), Proposition 2.2, Lemmas 2.4 and 2.5;
+- Lemma 2.1, identity (2.4), Proposition 2.2, the closed forms of `J₀`, `J₁` (`weightJ_closed`),
+  Lemmas 2.4 and 2.5;
 - Lemmas 3.1, 3.4 (ii) and 3.4 (iii);
 - the counting fact in the proof of Lemma 4.1, Lemma 4.1 itself, and Lemma 4.2.
 
@@ -171,7 +172,12 @@ bounds; here each term of (2.6) is bounded for finite `δ'` and the limit is tak
 - `κ(N, δ') → 0`, `1/(δ' - 1/2) → 0` and `I_n^{(δ')} → I_n` (for `n < N` with `Λ(n) ≠ 0`).
 
 **2.8 After Proposition 2.2.** The closed forms of `J_0` and `J_1`, used in Prop. 4.3, and
-`J_{1/2} ≤ √(J_0 J_1)` (Cauchy–Schwarz). **N**. The series (2.3) is used only in the numerics.
+`J_{1/2} ≤ √(J_0 J_1)` (Cauchy–Schwarz): `weightJ_closed` in `MertensNote/Results.lean` (`coth v` is
+written `cosh v / sinh v`). **L** (`proof_weightJ_closed` in `MertensNote/Proofs/WeightJ.lean`), with
+no hypotheses: the primitives `-(2/ℓ) coth(aℓ/2)` and `(4/ℓ²)(-y coth y + log sinh y)`, `y = aℓ/2`,
+and their limits `-2/ℓ` and `-(4/ℓ²) log 2` (Mathlib's `integral_Ioi_of_hasDerivAt_of_nonneg'`).
+The Cauchy–Schwarz step is `√a ≤ (c + a/c)/2` integrated, with `c = √J₁/√J₀`. The series (2.3) is
+used only in the numerics.
 
 **2.9 Lemma 2.4** `Re ψ(1/4 + iy) ≤ log(1/4 + |y|)`. **L** (`proof_lemma_2_4` in
 `MertensNote/Proofs/Digamma.lean`), from **C**-A3 (Binet, differentiated, and
@@ -282,9 +288,17 @@ junk value of a non-integrable integral.
   `∫_δ^{1/4} a N^{-a}/(1 - N^{-a})² da = (α(N^{-δ}) - α(N^{-1/4}))/log² N`, from an explicit
   antiderivative. For `a ≥ 1/4`, a pointwise bound and `∫_2^N y^{-3/4} ≤ 4N^{1/4}`.
 
-**4.3 Proposition 4.3** (1.5), `L ≥ 10^40`. **N**, from Prop. 2.2, Lemma 4.1, Lemma 4.2 and the
-closed forms of `J_0`, `J_1`. Numerics with huge `L`, such as `L/D² ≥ 2.9·10^35`: monotonicity
-arguments plus a few interval evaluations.
+**4.3 Proposition 4.3** (1.5), `L ≥ 10^40` (`proposition_4_3 = theorem_1_1_tail`). **L**
+(`proof_proposition_4_3` in `MertensNote/Proofs/Prop43.lean`), from Lemma 4.1, Prop. 2.2 and
+Lemma 4.2, with the closed forms of 2.8; `proposition_4_3_of` in `MertensNote/Discharge.lean` takes
+E2, E3, `RosserSchoenfeld1962.v1` and Lemma 2.5. The parameters are the note's (`N = (L/24)²`,
+`δ = log(3/2)/D`, `T = 8√x e^{-βL/D}`, so `N^{-δ} = 2/3`, `κ = log 3/D`, `coth v = 5`,
+`J₀ = 8/D`, `J₁ = 4 log(27/4)/D²`); the integral over the segment is bounded by Prop. 2.2 as
+`≤ 4 e^{R(t₀)+S} T^κ/κ` (the note: `(1/κ)(1 + σ/T)³ T^κ`). The numerics are cruder than the note's:
+with `r = L^{1/8} ≥ 10^5`, `log L ≤ 8r` and `152 ≤ D ≤ 16r`, every term of Lemma 4.1 other than
+`4x/(3T) = √x e^{βL/D}/6` is at most `e^{-6} √x e^{βL/D}`, by comparing exponents. Only `log 3 > 1`
+and `1 < log(27/4) < 2` are needed; the coefficient of `L/D²` in the last term is below `-0.035`
+(the note: `-0.164`). Standard axioms only.
 
 **4.4 (4.2) and Lemma 4.4** (one parameter set on a whole interval of `L`). Statements in
 `MertensNote/Model.lean` (`bound_4_2`, `lemma_4_4`), with `Admissible42` for the conditions on `δ`,
@@ -304,8 +318,9 @@ from (4.2) by monotonicity in `L`: `η` decreases (in place of the note's logari
 **4.5 Theorem 1.1.**
 - `10^16 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 816 intervals of the small certificate, with the
   numerics node.
-- `log x ≥ 10^40`: Prop. 4.3.
-- `x ≤ 10^16`: the Hurst node.
+- `log x ≥ 10^40`: Prop. 4.3; (1.4) with `c = 0.5` follows from it, since
+  `(β/2) log log x ≤ (log log x - log 24)/2` once `log log x ≥ 71`.
+- `x ≤ 10^16`: the Hurst node (see the message of 1 December for alternatives).
 
 ## 4. Numerics (§4.2 of the note)
 
@@ -336,7 +351,8 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   Prop. 3.3 (from Prop. 2.2); identity (2.4) (from `ZetaHadamard.v1` and C1); Lemma 4.1 (from
   Prop. 2.2, Lemma 2.5 and C2); Prop. 2.2 from (2.6) (`ineq_2_6`), Lemmas 2.1 and 2.4, B2, A5 and C2;
   (2.6) from `WeilExplicitFormula.v1` (E3), (2.4), A1, A2 and B1; (4.2) from Lemma 4.1 and
-  Prop. 3.3; Lemma 4.4 from (4.2).
+  Prop. 3.3; Lemma 4.4 from (4.2); the closed forms of 2.8; Prop. 4.3 from Lemma 4.1, Prop. 2.2 and
+  Lemma 4.2 (1 December).
   All with the standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
   `f0ed8c5`), at the ICERM fork's versions; ported here the same day (`MertensNote/Classical/`),
@@ -348,7 +364,8 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2, (4.2), Lemma 4.4 (done).
   2. Lemma 2.1 (done) and Lemma 3.2 (done).
   3. Prop. 2.2 (done from (2.6)) and (2.6) (done, from `WeilExplicitFormula.v1`, (2.4), A1, A2, B1).
-  4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5, Lemma 4.1 (done), Lemma 4.2 (done), Prop. 4.3.
+  4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5, Lemma 4.1 (done), Lemma 4.2 (done), Prop. 4.3
+     (done).
   5. The assembly.
 - **Laptop (later):** Task 8, `ZetaZeroLocations.v1`.
 

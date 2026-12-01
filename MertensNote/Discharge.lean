@@ -11,6 +11,8 @@ import MertensNote.Proofs.Averaging
 import MertensNote.Proofs.Subgaussian
 import MertensNote.Proofs.Digamma
 import MertensNote.Proofs.Lemma44
+import MertensNote.Proofs.Asymptotic
+import MertensNote.Proofs.Prop43
 
 /-!
 # The results with the classical inputs discharged
@@ -72,5 +74,13 @@ theorem bound_4_2_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExpli
 theorem lemma_4_4_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula)
     (h25 : lemma_2_5) : lemma_4_4 :=
   proof_lemma_4_4 (bound_4_2_of hE2 hE3 h25)
+
+/-- **Proposition 4.3** ((1.5) for `log x ≥ 10^40`) from `ZetaHadamard.v1`,
+`WeilExplicitFormula.v1`, `RosserSchoenfeld1962.v1` and Lemma 2.5. -/
+theorem proposition_4_3_of (hE2 : Inputs.ZetaPartialFractions)
+    (hE3 : Inputs.WeilExplicitFormula) (hRS : Inputs.PsiBoundRS62) (h25 : lemma_2_5) :
+    proposition_4_3 :=
+  proof_proposition_4_3 (lemma_4_1_of hE2 hE3 h25) (proposition_2_2_of hE2 hE3)
+    (proof_lemma_4_2 hRS)
 
 end MertensNote

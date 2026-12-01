@@ -136,6 +136,17 @@ def proposition_2_2 : Prop :=
     Real.log (1 / ‖riemannZeta (1 / 2 + δ + t * I)‖) ≤
       kappa N δ * Real.log ((t + 1 / 2) / (2 * π)) + remainderR N δ t + dirichletX N δ t
 
+/-- **The closed forms of `J₀` and `J₁`** (after Proposition 2.2). For `N > 1` and `δ > 0`, with
+`v = (1/2) δ log N`, `J₀ = (2/log N)(coth v - 1)`, `J₁ = (4/log² N)(v coth v - log(2 sinh v))`, and
+`J_{1/2} ≤ √(J₀J₁)`. Mathlib has no `coth`; it is written `cosh v / sinh v`. -/
+def weightJ_closed : Prop :=
+  ∀ N δ : ℝ, 1 < N → 0 < δ →
+    let v := δ * Real.log N / 2
+    weightJ N δ 0 = 2 / Real.log N * (Real.cosh v / Real.sinh v - 1) ∧
+    weightJ N δ 1 = 4 / Real.log N ^ 2 *
+      (v * (Real.cosh v / Real.sinh v) - Real.log (2 * Real.sinh v)) ∧
+    weightJ N δ (1 / 2) ≤ Real.sqrt (weightJ N δ 0 * weightJ N δ 1)
+
 /-- **Lemma 2.4.** For all real `y`, `Re ψ(1/4 + iy) ≤ log(1/4 + |y|)`. -/
 def lemma_2_4 : Prop :=
   ∀ y : ℝ, (Complex.digamma (1 / 4 + y * I)).re ≤ Real.log (1 / 4 + |y|)
