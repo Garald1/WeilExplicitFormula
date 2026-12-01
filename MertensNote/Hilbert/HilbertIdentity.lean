@@ -8,7 +8,9 @@ Authors: Harald Helfgott
 -- Changes from the original are listed in `MertensNote/Hilbert/PORTING.md`.
 -- Written by Claude for Harald Helfgott, who contributed it to that repository (his account; the
 -- repository's history begins with a single import commit and does not record who wrote it).
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # The eigenvector identity for generalized Hilbert matrices

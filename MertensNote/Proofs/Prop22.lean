@@ -270,7 +270,9 @@ lemma integral_wR_sqrt_le (hB2 : Inputs.IntegralPoissonSqrt) {N δ δ' : ℝ} (h
     have hg : Integrable (fun v : ℝ ↦ a / (a ^ 2 + v ^ 2) * Real.sqrt |v| /
         Real.sinh (a * Real.log N / 2) ^ 2) := (integrable_poisson_sqrt hB2 ha0).div_const _
     have hf : Integrable (fun v ↦ wIntegrand N a v * Real.sqrt |v|) := by
-      refine hg.mono' (by unfold wIntegrand; fun_prop) (ae_of_all _ fun v ↦ ?_)
+      refine hg.mono'
+        (by unfold wIntegrand; exact (by fun_prop : Measurable _).aestronglyMeasurable)
+        (ae_of_all _ fun v ↦ ?_)
       rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (wIntegrand_nonneg ha0.le v)
         (Real.sqrt_nonneg _))]
       have := mul_le_mul_of_nonneg_right (wIntegrand_le hN ha0 v) (Real.sqrt_nonneg |v|)

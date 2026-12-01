@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Harald Helfgott
 -/
 import MertensNote.Proofs.Ineq26Terms
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # (2.6) from the explicit formula

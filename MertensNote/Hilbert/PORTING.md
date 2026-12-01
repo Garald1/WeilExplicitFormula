@@ -19,6 +19,12 @@ That repository is on Lean `v4.35.0` and Mathlib `v4.35.0`. These copies build a
 - In `HilbertReal.lean`, the two imports `TernaryGoldbach.Prelim.Shan` and
   `TernaryGoldbach.Prelim.HilbertIdentity` are now `MertensNote.Hilbert.Shan` and
   `MertensNote.Hilbert.HilbertIdentity`.
+- (30 November) `import Mathlib` in `Shan.lean` and `HilbertIdentity.lean` is replaced by their
+  minimal imports (from `#min_imports`), and `HilbertReal.lean` also imports
+  `Mathlib.Analysis.Complex.ExponentialBounds` and `Mathlib.Analysis.Real.Pi.Bounds`, which it had
+  through `import Mathlib`. All of Mathlib brought in `Mathlib.Analysis.BoundedVariation`, whose
+  `eVariationOn_smul_le` has the same name as a lemma of the `WeilExplicitFormula` library, so no
+  file of `MertensNote` could import that library (C1 needs its `PartialFractions.lean`).
 
 Nothing else changed: namespaces, statements and proofs are as in the original.
 

@@ -10,6 +10,8 @@ Authors: Harald Helfgott
 -- repository's history begins with a single import commit and does not record who wrote it).
 import MertensNote.Hilbert.Shan
 import MertensNote.Hilbert.HilbertIdentity
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # The Montgomery–Vaughan weighted Hilbert inequality on the real line
