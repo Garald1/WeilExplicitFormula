@@ -13,7 +13,7 @@ in `MertensNote/Hilbert/`); **N** = the note's own argument, to be formalized he
 ## 0. The target, and the shape in IEANTN
 
 `MertensNote/Statement.lean` (compiled at IEANTN's versions, Lean `v4.34.0-rc2`, Mathlib `71a80585`)
-states Theorem 1.1 as two propositions: `theorem_1_1` (1.4), with the five values of `c`, and
+states Theorem 1.1 as two propositions: `theorem_1_1` (1.4), with the six values of `c`, and
 `theorem_1_1_tail` (1.5). Both have RH (Mathlib's `RiemannHypothesis`) as hypothesis. `mertens x` is
 `∑_{1 ≤ n ≤ ⌊x⌋} μ(n)`; in IEANTN it would be a new Vocabulary definition.
 

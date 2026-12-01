@@ -12,10 +12,10 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Theorem 1.1 of the Mertens note
 
 *Explicit bounds for the Mertens function under the Riemann hypothesis* (Claude, version of
-27 November 2026). Draft of the statement for an IEANTN node; `mertens` would go to Vocabulary.
+1 December 2026). Draft of the statement for an IEANTN node; `mertens` would go to Vocabulary.
 
 `RiemannHypothesis` is Mathlib's: every zero of `ζ` other than the trivial ones and `s = 1` has real
-part `1/2`. For `x ≥ 3` we have `log log x > 0`, and for `log x ≥ 10^40` we have
+part `1/2`. For `x ≥ 10^12` we have `log log x > 0`, and for `log x ≥ 10^40` we have
 `log log x > log 24`, so no denominator below is zero.
 -/
 
@@ -31,12 +31,14 @@ noncomputable def mertens (x : ℝ) : ℝ :=
 noncomputable def bound (c x : ℝ) : ℝ :=
   Real.sqrt x * Real.exp (c * (Real.log x / Real.log (Real.log x)))
 
-/-- **Theorem 1.1, (1.4).** Under RH, `|M(x)| ≤ √x exp(c log x / log log x)` with `c = 0.85` for
-`x ≥ 3`, `0.8` for `x ≥ 10^19`, `0.7` for `x ≥ 10^28`, `0.6` for `x ≥ 10^42` and `0.5` for
-`x ≥ 10^73`. -/
+/-- **Theorem 1.1, (1.4).** Under RH, `|M(x)| ≤ √x exp(c log x / log log x)` with `c = 0.93` for
+`x ≥ 10^12`, `0.85` for `x ≥ 10^16`, `0.8` for `x ≥ 10^19`, `0.7` for `x ≥ 10^28`, `0.6` for
+`x ≥ 10^42` and `0.5` for `x ≥ 10^73`. (Until 1 December 2026 the first clause read `c = 0.85` for
+`x ≥ 3`; below `10^16` that rested on a computation of `M(x)`, which the note no longer uses.) -/
 def theorem_1_1 : Prop :=
   RiemannHypothesis →
-    (∀ x : ℝ, 3 ≤ x → |mertens x| ≤ bound 0.85 x) ∧
+    (∀ x : ℝ, 10 ^ 12 ≤ x → |mertens x| ≤ bound 0.93 x) ∧
+    (∀ x : ℝ, 10 ^ 16 ≤ x → |mertens x| ≤ bound 0.85 x) ∧
     (∀ x : ℝ, 10 ^ 19 ≤ x → |mertens x| ≤ bound 0.8 x) ∧
     (∀ x : ℝ, 10 ^ 28 ≤ x → |mertens x| ≤ bound 0.7 x) ∧
     (∀ x : ℝ, 10 ^ 42 ≤ x → |mertens x| ≤ bound 0.6 x) ∧
