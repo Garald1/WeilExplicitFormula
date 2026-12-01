@@ -25,6 +25,8 @@ import MertensNote.Proofs.Prop22
 import MertensNote.Proofs.Transform
 import MertensNote.Proofs.TestFunction
 import MertensNote.Proofs.Ineq26
+import MertensNote.Proofs.Ineq26Terms
+import MertensNote.Proofs.Ineq26Proof
 
 /-!
 # The Mertens note: statements

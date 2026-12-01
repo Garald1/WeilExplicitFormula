@@ -58,7 +58,7 @@ Proposed layout (to be agreed with Harald, and then with Tao):
 
   | Input | Used in | Status |
   |---|---|---|
-  | `WeilExplicitFormula.v1` (MV Theorem 12.13, `q = 1`) | (2.5), Prop. 2.2 | **I**, #290; **L** (library), solution checked locally by Comparator |
+  | `WeilExplicitFormula.v1` (MV Theorem 12.13, `q = 1`) | (2.6) (**L** here from it, (2.4), A1, A2, B1) | **I**, #290; **L** (library), solution checked locally by Comparator; copied as `Inputs.WeilExplicitFormula` (E3) |
   | `ZetaHadamard.v1` (partial fractions of `ζ'/ζ`) | (2.4) (**L** here from it and C1) | **I**; **L** in the library (881c09b0, 28 Nov), not yet ported (Task 8); copied as `Inputs.ZetaPartialFractions` |
   | `LowZeroes.v1` (no zeros below 14.1347…) | Lemma 2.5 | **I**, justified numerically; `ZetaZeroLocations.v1` is the Lean route |
   | `RosserSchoenfeld1962.v1` (`ψ(y) < 1.03883 y`) | Lemmas 3.4(iii), 4.2 (both **L** here from it) | **I**, **L**, verified; copied as `Inputs.PsiBoundRS62` |
@@ -118,30 +118,39 @@ and `g(x) = ∫_δ^{δ'} P_a(x) da = gfun δ δ' x`.
   continuation is needed. `m̂ = ∫_δ^{δ'} M̂_a da`.
 
 **2.4 The explicit formula (2.5)**, from **I** `WeilExplicitFormula.v1` (`Theorem_12_13` in this
-repository) applied to `F(x) = e^{2πitx} m̂(x)`. Plan (**N**):
-- `F` is Lipschitz with compact support, so `IsTestFunction.of_lipschitzWith` and
-  `isTestFunctionNode_iff` (both **L** in this repository) give the hypotheses.
-- `Φ(s) = ∫_δ^{δ'} M_a(t + i(s - 1/2)) da` (Fubini on `[δ, δ'] × [-log N/2π, log N/2π]` and
-  `integral_hatM_exp`). Under RH `Φ(ρ) = m(t - γ)`; `Φ(0) + Φ(1) = 2 Re m(t + i/2)`.
-- The zero sum: the node gives the limit of the sums over `|γ| ≤ T`. Since `m ≥ g` on `ℝ`, the partial
-  sums of `∑ g(t - γ)` are at most those of `∑ m(t - γ)`, and they converge to the sum in (2.4).
-- The prime sum is finite: `m̂(log n/2π) = π I_n^{(δ')}` for `n ≤ N` and `0` for `n ≥ N`.
-- The `Γ`-terms equal `(1/2π) ∫ m(t - u)(Re ψ(1/4 + iu/2) - log π) du`: **C**-A1 at `1/4 + iu/2` and at
-  `1/4` gives `Re ψ(1/4 + iu/2) - ψ(1/4) = ∫₀^∞ e^{-y/4}(1 - cos(uy/2))/(1 - e^{-y}) dy`; Tonelli
-  (everything nonnegative, `m > 0`); `∫ m(t - u) cos(uy/2) du = cos(ty/2) m̂(y/4π)` from the forward
-  transform (`fourier_majorant_eq_hatM`, B1) and `m` even; then `y = 4πx`.
+repository) applied to `F(x) = e^{2πitx} m̂(x)`. **L**, in three files:
+- `MertensNote/Proofs/Ineq26.lean`: `F` is Lipschitz with support in `[-log N/2π, log N/2π]`, so it is
+  a test function (`isTestFunctionNode_testF`, through `isTestFunctionNode_of_lipschitzWith`, copied
+  from the `WeilExplicitFormula` library), and `Φ(s) = m(t + i(s - 1/2))` where `a² + (t + i(s -
+  1/2))² ≠ 0` on `[δ, δ']` (`Phi_testF`: Fubini on `[δ, δ'] × [-log N/2π, log N/2π]` and
+  `integral_hatM_exp`).
+- `MertensNote/Proofs/Ineq26Terms.lean`: the terms of E3. On `ℝ`, `m = g + w` (`mfun_ofReal`) and
+  `∫ m(v) e^{-2πivξ} dv = m̂(ξ)` (`fourier_mfun`, B1); `Φ(0) + Φ(1) = 2 Re m(t + i/2)` (`m(z̄) =
+  m(z)‾`). The prime sum is finite: `m̂(log n/2π) = π I_n^{(δ')}` for `n < N` and `0` for `n ≥ N`
+  (`prime_sum_testF`). The `Γ`-terms are `(1/2π) ∫ m(t - u)(Re ψ(1/4 + iu/2) - log π) du`
+  (`integral_mR_digamma`, `re_gamma_terms`): **C**-A1 at `1/4 + iu/2` and at `1/4`, with `w = 4πx`,
+  gives `Re ψ(1/4 + iu/2) - Re ψ(1/4) = 4π ∫₀^∞ K(x)(1 - cos 2πux) dx`, `K(x) = e^{-πx}/(1 -
+  e^{-4πx})`; then Tonelli on `ℝ × (0, ∞)`, whose integrability comes from A1 (in `x`) and **C**-A2
+  (in `u`, since `0 ≤ m ≤ C/(δ² + v²)`), and `∫ m(t - u) cos(2πux) du = cos(2πtx) m̂(x)`.
+- `MertensNote/Proofs/Ineq26Proof.lean`: the zeros. Under RH `Φ(ρ) = m(t - γ) ≥ g(t - γ)` (`w ≥ 0`,
+  `m_ρ ≥ 0`), so the partial sums of `∑ m_ρ g(t - γ)` over `|γ| ≤ T` are at most the real parts of
+  those of E3; by dominated convergence for sums they tend to the sum of (2.4). The zero sets in
+  bounded rectangles are finite (`zetaZeroesIn_finite`, copied from the `WeilExplicitFormula`
+  library, which cannot be imported here).
 
-**2.5 The `g`-terms.** Three facts (**N**):
-- `∫_δ^{δ'} 2 Re P_a(t + i/2) da = log|s'(s'-1)| - log|s(s-1)|`, because `a² + (t + i/2)² =
-  (a - 1/2 + it)(a + 1/2 - it)` (the fundamental theorem of calculus for `log|·|`);
-- `∫ P_a = π`, so `(1/2π) ∫ g(t - u) log π du = ((δ' - δ)/2) log π`;
-- `(1/2π)∫ g(t - u) Re ψ(1/4 + iu/2) du = log|Γ(s'/2)/Γ(s/2)|`: **C**-A2 integrated over `a`, with the
-  fundamental theorem of calculus for `log|Γ|`.
+**2.5 The `g`-terms.** **L** (`Ineq26Terms.lean`):
+- `2 Re ∫_δ^{δ'} a/(a² + (t + i/2)²) da = log|s'(s'-1)| - log|s(s-1)|` (`two_re_gC`, `norm_sq_add`),
+  because `a² + (t + i/2)² = (s_a - 1) s̄_a` with `s_a = 1/2 + a + it`;
+- `∫ P_a = π` (`integral_poisson_eq_pi`), so `(1/2π) ∫ g(t - u) log π du = ((δ' - δ)/2) log π`;
+- `(1/2π) ∫ g(t - u) Re ψ(1/4 + iu/2) du = log|Γ(s'/2)| - log|Γ(s/2)|` (`integral_gfun_digamma`):
+  **C**-A2 integrated over `a` (Fubini), and the fundamental theorem of calculus for `log|Γ|`.
 
 Together they cancel the last three terms of (2.4), leaving (2.6).
 
 **2.6 Identity (2.6), as an inequality.** `ineq_2_6` in `MertensNote/Results.lean`: (2.6) for finite
-`δ'`, with `-∑_γ w(t - γ) ≤ 0` dropped. It is what 2.3–2.5 produce. **N**.
+`δ'`, with `-∑_γ w(t - γ) ≤ 0` dropped. **L** (`proof_ineq_2_6` in
+`MertensNote/Proofs/Ineq26Proof.lean`), from **I** `WeilExplicitFormula.v1` (as **C**-E3,
+`Inputs.WeilExplicitFormula`), (2.4), **C**-A1, **C**-A2 and **C**-B1. Standard axioms only.
 
 **2.7 From (2.6) to (2.2).** **L** (`proof_proposition_2_2` in `MertensNote/Proofs/Prop22.lean`), from
 `ineq_2_6`, Lemmas 2.1 and 2.4, **C**-B2, **C**-A5 and **C**-C2. The note lets `δ' → ∞` in (2.6) and then
@@ -307,7 +316,8 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   Lemma 3.1, Lemma 3.4 (ii), the `χ`-count; Lemma 3.4 (iii) and Lemma 4.2 (from RS62); Lemma 2.1
   (from B1), Lemma 2.4 (from A3) and Lemma 3.4 (i) (from B3); Lemma 3.2 (no hypotheses);
   Prop. 3.3 (from Prop. 2.2); identity (2.4) (from `ZetaHadamard.v1` and C1); Lemma 4.1 (from
-  Prop. 2.2, Lemma 2.5 and C2); Prop. 2.2 from (2.6) (`ineq_2_6`), Lemmas 2.1 and 2.4, B2, A5 and C2.
+  Prop. 2.2, Lemma 2.5 and C2); Prop. 2.2 from (2.6) (`ineq_2_6`), Lemmas 2.1 and 2.4, B2, A5 and C2;
+  (2.6) from `WeilExplicitFormula.v1` (E3), (2.4), A1, A2 and B1.
   All with the standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
   `f0ed8c5`), at the ICERM fork's versions; to be ported here.
@@ -315,8 +325,7 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   then proofs in an order that never waits on the library chat:
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2 (done); Lemma 4.4.
   2. Lemma 2.1 (done) and Lemma 3.2 (done).
-  3. Prop. 2.2: done from (2.6); (2.6) itself (hypotheses `WeilExplicitFormula.v1`, (2.4), Lemma 2.1,
-     A1, A2).
+  3. Prop. 2.2 (done from (2.6)) and (2.6) (done, from `WeilExplicitFormula.v1`, (2.4), A1, A2, B1).
   4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5, Lemma 4.1 (done), Lemma 4.2 (done), Prop. 4.3.
   5. The assembly.
 - **Laptop (later):** Task 8, `ZetaZeroLocations.v1`, the ports of the library chat's commits to

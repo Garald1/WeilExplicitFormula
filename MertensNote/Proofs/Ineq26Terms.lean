@@ -478,4 +478,241 @@ lemma integral_mR_digamma (hA1 : Inputs.GaussIntegral) (hA2 : Inputs.PoissonInte
           integral_const_mul]
     _ = _ := by rw [hm0, hswap]
 
+/-! ## The `Γ`-terms of E3 for `F` -/
+
+lemma testF_zero (N δ δ' t : ℝ) : testF N δ δ' t 0 = hatm N δ δ' 0 := by
+  simp [testF]
+
+lemma testF_neg_add (N δ δ' t x : ℝ) :
+    testF N δ δ' t (-x) + testF N δ δ' t x =
+      ((2 * Real.cos (2 * π * t * x) * hatm N δ δ' x : ℝ) : ℂ) := by
+  unfold testF
+  rw [hatm_neg]
+  push_cast
+  rw [Complex.cos, show (2 * π * I * t * (-x) : ℂ) = -(2 * π * t * x) * I by ring,
+    show (2 * π * I * t * x : ℂ) = (2 * π * t * x) * I by ring]
+  ring
+
+/-- The real part of the `Γ`-terms of E3 for `F`. -/
+lemma re_gamma_terms (N δ δ' t : ℝ) :
+    ((Complex.digamma (1 / 4) - (Real.log Real.pi : ℂ)) * testF N δ δ' t 0 / (2 * Real.pi) +
+      ∫ x in Ioi (0 : ℝ),
+        ((Real.exp (-(Real.pi * x)) / (1 - Real.exp (-(4 * Real.pi * x))) : ℝ) : ℂ) *
+          (2 * testF N δ δ' t 0 - testF N δ δ' t x - testF N δ δ' t (-x))).re =
+      ((Complex.digamma (1 / 4)).re - Real.log π) * hatm N δ δ' 0 / (2 * π) +
+        2 * ∫ x in Ioi 0,
+          gaussK x * (hatm N δ δ' 0 - Real.cos (2 * π * t * x) * hatm N δ δ' x) := by
+  have e : ∀ x : ℝ,
+      ((Real.exp (-(Real.pi * x)) / (1 - Real.exp (-(4 * Real.pi * x))) : ℝ) : ℂ) *
+        (2 * testF N δ δ' t 0 - testF N δ δ' t x - testF N δ δ' t (-x)) =
+      ((2 * (gaussK x * (hatm N δ δ' 0 - Real.cos (2 * π * t * x) * hatm N δ δ' x)) : ℝ) : ℂ) := by
+    intro x
+    rw [show 2 * testF N δ δ' t 0 - testF N δ δ' t x - testF N δ δ' t (-x) =
+      2 * testF N δ δ' t 0 - (testF N δ δ' t (-x) + testF N δ δ' t x) by ring, testF_neg_add,
+      testF_zero]
+    unfold gaussK
+    push_cast
+    ring
+  simp_rw [e]
+  rw [integral_complex_ofReal, integral_const_mul, Complex.add_re, Complex.ofReal_re, testF_zero,
+    show (2 * (Real.pi : ℂ)) = ((2 * π : ℝ) : ℂ) by push_cast; ring, Complex.div_ofReal_re]
+  congr 1
+  simp [Complex.mul_re]
+
+/-! ## The sum over primes -/
+
+lemma hatm_log {N δ δ' : ℝ} (hN : 1 < N) (hδ : 0 < δ) (hδδ' : δ ≤ δ') {n : ℕ} (hn : 1 ≤ n)
+    (hnN : (n : ℝ) < N) :
+    hatm N δ δ' (Real.log n / (2 * π)) = π * weightIfin N δ δ' n := by
+  have hπ := Real.pi_pos
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hlogn : 0 ≤ Real.log n := Real.log_nonneg (by exact_mod_cast hn)
+  have hξ : |Real.log n / (2 * π)| = Real.log n / (2 * π) := abs_of_nonneg (by positivity)
+  have hle : |Real.log n / (2 * π)| ≤ Real.log N / (2 * π) := by
+    rw [hξ]
+    gcongr
+  unfold hatm weightIfin
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun a ha ↦ ?_
+  rw [uIcc_of_le hδδ'] at ha
+  have ha0 : 0 < a := hδ.trans_le ha.1
+  rw [hatM_eq ha0 hN hle, hξ, Real.rpow_def_of_pos hn0, Real.rpow_def_of_pos hn0,
+    Real.rpow_def_of_pos (by linarith : (0 : ℝ) < N),
+    Real.rpow_def_of_pos (by linarith : (0 : ℝ) < N)]
+  have e1 : -2 * π * a * (Real.log n / (2 * π)) = Real.log n * -a := by
+    field_simp
+  have e2 : 2 * π * a * (Real.log n / (2 * π)) = Real.log n * a := by
+    field_simp
+  have e3 : Real.exp (-a * Real.log N) ^ 2 = Real.exp (Real.log N * (-2 * a)) := by
+    rw [← Real.exp_nat_mul]
+    congr 1
+    push_cast
+    ring
+  have e4 : -a * Real.log N = Real.log N * -a := by ring
+  rw [e1, e2, e3, e4]
+  ring
+
+/-- The sum over primes of E3 for `F`: `2π ∑_{n < N} Λ(n) n^{-1/2} I_n^{(δ')} cos(t log n)`. -/
+lemma prime_sum_testF {N δ δ' : ℝ} (hN : 1 < N) (hδ : 0 < δ) (hδδ' : δ ≤ δ') (t : ℝ) :
+    (∑' n : ℕ, ((ArithmeticFunction.vonMangoldt n / Real.sqrt n : ℝ) : ℂ) *
+        (testF N δ δ' t (-(Real.log n / (2 * Real.pi))) +
+          testF N δ δ' t (Real.log n / (2 * Real.pi)))) =
+      ((2 * π * ∑ n ∈ Finset.range ⌈N⌉₊, ArithmeticFunction.vonMangoldt n / Real.sqrt n *
+        weightIfin N δ δ' n * Real.cos (t * Real.log n) : ℝ) : ℂ) := by
+  have hπ := Real.pi_pos
+  have hterm : ∀ n : ℕ, ((ArithmeticFunction.vonMangoldt n / Real.sqrt n : ℝ) : ℂ) *
+        (testF N δ δ' t (-(Real.log n / (2 * Real.pi))) +
+          testF N δ δ' t (Real.log n / (2 * Real.pi))) =
+      ((ArithmeticFunction.vonMangoldt n / Real.sqrt n *
+        (2 * Real.cos (t * Real.log n) * hatm N δ δ' (Real.log n / (2 * π))) : ℝ) : ℂ) := by
+    intro n
+    have e : 2 * π * t * (Real.log n / (2 * π)) = t * Real.log n := by
+      field_simp
+    rw [testF_neg_add, e, ← Complex.ofReal_mul]
+  simp_rw [hterm]
+  rw [tsum_eq_sum (s := Finset.range ⌈N⌉₊) ?_, ← Complex.ofReal_sum]
+  · congr 1
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun n hn ↦ ?_
+    rcases Nat.eq_zero_or_pos n with rfl | hn1
+    · simp
+    · rw [hatm_log hN hδ hδδ' hn1 (Nat.lt_ceil.1 (Finset.mem_range.1 hn))]
+      ring
+  · intro n hn
+    rw [Finset.mem_range, not_lt] at hn
+    have hNn : N ≤ n := Nat.ceil_le.1 hn
+    have hξ : Real.log N / (2 * π) ≤ |Real.log n / (2 * π)| := by
+      rw [abs_of_nonneg (by have := Real.log_nonneg (by linarith : (1 : ℝ) ≤ n); positivity)]
+      gcongr
+    rw [hatm_eq_zero hN hδ hδδ' hξ]
+    simp
+
+/-! ## `g` against `Re ψ(1/4 + iu/2) - log π` (A2) -/
+
+lemma integral_poisson_eq_pi {a : ℝ} (ha : 0 < a) : ∫ x : ℝ, a / (a ^ 2 + x ^ 2) = π := by
+  have h := Measure.integral_comp_div (fun x : ℝ ↦ (1 + x ^ 2)⁻¹) a
+  rw [integral_univ_inv_one_add_sq, abs_of_pos ha, smul_eq_mul] at h
+  have e : ∀ x : ℝ, a / (a ^ 2 + x ^ 2) = a⁻¹ * (1 + (x / a) ^ 2)⁻¹ := by
+    intro x
+    field_simp
+  simp_rw [e]
+  rw [integral_const_mul, h]
+  field_simp
+
+lemma hasDerivAt_log_Gamma {a t : ℝ} (ha : 0 < a) :
+    HasDerivAt (fun a : ℝ ↦ Real.log ‖Complex.Gamma ((1 / 2 + a + t * I) / 2)‖)
+      ((Complex.digamma (1 / 4 + a / 2 + I * t / 2)).re / 2) a := by
+  have hlin : HasDerivAt (fun y : ℝ ↦ (1 / 2 + (y : ℂ) + t * I) / 2) (1 / 2) a := by
+    have h := (((hasDerivAt_id a).ofReal_comp.const_add (1 / 2 : ℂ)).add_const
+      ((t : ℂ) * I)).div_const 2
+    simpa using h
+  have hw : 0 < ((1 / 2 + a + t * I : ℂ) / 2).re := by
+    simp
+    linarith
+  have hΓ := (Complex.differentiableAt_Gamma _ (gamma_ne_neg_nat hw)).hasDerivAt.comp a hlin
+  have hΓ0 := Complex.Gamma_ne_zero_of_re_pos hw
+  have h := hasDerivAt_log_norm hΓ hΓ0
+  refine h.congr_deriv ?_
+  have hww : (1 / 4 + a / 2 + I * t / 2 : ℂ) = (1 / 2 + a + t * I) / 2 := by ring
+  rw [hww, Complex.digamma, logDeriv_apply, Function.comp_apply,
+    show deriv Complex.Gamma ((1 / 2 + a + t * I) / 2) * (1 / 2) /
+      Complex.Gamma ((1 / 2 + a + t * I) / 2) = ((1 / 2 : ℝ) : ℂ) *
+        (deriv Complex.Gamma ((1 / 2 + a + t * I) / 2) / Complex.Gamma ((1 / 2 + a + t * I) / 2))
+      by push_cast; ring, Complex.re_ofReal_mul]
+  ring
+
+/-- `(1/2π) ∫ g(t - u) (Re ψ(1/4 + iu/2) - log π) du =
+log|Γ(s'/2)| - log|Γ(s/2)| - ((δ' - δ)/2) log π` (A2, integrated over `a ∈ [δ, δ']`). -/
+lemma integral_gfun_digamma (hA2 : Inputs.PoissonIntegralDigamma) {δ δ' : ℝ} (hδ : 0 < δ)
+    (hδδ' : δ ≤ δ') (t : ℝ) :
+    Integrable (fun u ↦ gfun δ δ' (t - u) *
+        ((Complex.digamma (1 / 4 + I * u / 2)).re - Real.log π)) ∧
+      1 / (2 * π) * ∫ u, gfun δ δ' (t - u) *
+          ((Complex.digamma (1 / 4 + I * u / 2)).re - Real.log π) =
+        Real.log ‖Complex.Gamma ((1 / 2 + δ' + t * I) / 2)‖ -
+          Real.log ‖Complex.Gamma ((1 / 2 + δ + t * I) / 2)‖ - (δ' - δ) / 2 * Real.log π := by
+  have hπ := Real.pi_pos
+  have hδ' : 0 < δ' := hδ.trans_le hδδ'
+  set ψu : ℝ → ℝ := fun u ↦ (Complex.digamma (1 / 4 + I * u / 2)).re with hψu
+  have hψc : Continuous ψu := continuous_re_digamma_line
+  -- the swap for `∫ g(t - u) ψ(u) du`
+  have hbd1 : ∀ a ∈ Ioc δ δ', ∀ u, ‖a / (a ^ 2 + (t - u) ^ 2) * ψu u‖ ≤
+      δ' / δ * |δ / (δ ^ 2 + (t - u) ^ 2) * ψu u| := by
+    intro a ha u
+    have ha0 : 0 < a := hδ.trans ha.1
+    rw [Real.norm_eq_abs, abs_mul, abs_mul,
+      abs_of_pos (by positivity : 0 < a / (a ^ 2 + (t - u) ^ 2)),
+      abs_of_pos (by positivity : 0 < δ / (δ ^ 2 + (t - u) ^ 2)), ← mul_assoc]
+    refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+    rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) (by positivity)]
+    have h1 := mul_nonneg (mul_nonneg (sub_nonneg.2 ha.2) hδ.le) (sq_nonneg (t - u))
+    have h2 := mul_nonneg (mul_nonneg hδ.le ha0.le)
+      (sub_nonneg.2 (mul_le_mul ha.1.le hδδ' hδ.le ha0.le))
+    nlinarith [h1, h2]
+  have hsw1 := swap_interval_real hδδ'
+    (f := fun a u ↦ a / (a ^ 2 + (t - u) ^ 2) * ψu u) (by fun_prop)
+    ((hA2 δ hδ t).1.abs) hbd1
+  -- the swap for `∫ g(t - u) du`
+  have hbd2 : ∀ a ∈ Ioc δ δ', ∀ u, ‖a / (a ^ 2 + (t - u) ^ 2)‖ ≤
+      δ' / δ * (δ / (δ ^ 2 + (t - u) ^ 2)) := by
+    intro a ha u
+    have ha0 : 0 < a := hδ.trans ha.1
+    rw [Real.norm_eq_abs, abs_of_pos (by positivity : 0 < a / (a ^ 2 + (t - u) ^ 2)),
+      div_mul_div_comm, div_le_div_iff₀ (by positivity) (by positivity)]
+    have h1 := mul_nonneg (mul_nonneg (sub_nonneg.2 ha.2) hδ.le) (sq_nonneg (t - u))
+    have h2 := mul_nonneg (mul_nonneg hδ.le ha0.le)
+      (sub_nonneg.2 (mul_le_mul ha.1.le hδδ' hδ.le ha0.le))
+    nlinarith [h1, h2]
+  have hsw2 := swap_interval_real hδδ' (f := fun a u ↦ a / (a ^ 2 + (t - u) ^ 2)) (by fun_prop)
+    ((integrable_poisson hδ).comp_sub_left t) hbd2
+  have hg : ∀ u, ∫ a in δ..δ', a / (a ^ 2 + (t - u) ^ 2) = gfun δ δ' (t - u) :=
+    fun u ↦ integral_poisson hδ hδδ' (t - u)
+  have hgψ : ∀ u, ∫ a in δ..δ', a / (a ^ 2 + (t - u) ^ 2) * ψu u = gfun δ δ' (t - u) * ψu u :=
+    fun u ↦ by rw [intervalIntegral.integral_mul_const, hg]
+  simp only [hgψ, hg] at hsw1 hsw2
+  obtain ⟨hi1, -, he1⟩ := hsw1
+  obtain ⟨hi2, -, he2⟩ := hsw2
+  have hA : ∀ a ∈ uIcc δ δ', ∫ u, a / (a ^ 2 + (t - u) ^ 2) * ψu u =
+      π * (Complex.digamma (1 / 4 + a / 2 + I * t / 2)).re := by
+    intro a ha
+    rw [uIcc_of_le hδδ'] at ha
+    rw [← (hA2 a (hδ.trans_le ha.1) t).2, ← mul_assoc, mul_one_div_cancel hπ.ne', one_mul]
+  have hP : ∀ a ∈ uIcc δ δ', ∫ u, a / (a ^ 2 + (t - u) ^ 2) = π := by
+    intro a ha
+    rw [uIcc_of_le hδδ'] at ha
+    rw [integral_sub_left_eq_self (fun v ↦ a / (a ^ 2 + v ^ 2)) volume t]
+    exact integral_poisson_eq_pi (hδ.trans_le ha.1)
+  rw [intervalIntegral.integral_congr hA] at he1
+  rw [intervalIntegral.integral_congr hP, intervalIntegral.integral_const, smul_eq_mul] at he2
+  -- FTC for `log |Γ|`
+  have hcont : ContinuousOn (fun a : ℝ ↦ (Complex.digamma (1 / 4 + a / 2 + I * t / 2)).re / 2)
+      (Icc δ δ') := by
+    refine ((Complex.continuous_re.comp_continuousOn ?_).div_const 2)
+    refine continuousOn_digamma.comp (by fun_prop) fun a ha ↦ ?_
+    show (0 : ℝ) < (1 / 4 + (a : ℂ) / 2 + I * t / 2).re
+    simp
+    linarith [hδ.trans_le ha.1]
+  have hderiv : ∀ a ∈ uIcc δ δ', HasDerivAt
+      (fun a : ℝ ↦ Real.log ‖Complex.Gamma ((1 / 2 + a + t * I) / 2)‖)
+      ((Complex.digamma (1 / 4 + a / 2 + I * t / 2)).re / 2) a := by
+    intro a ha
+    rw [uIcc_of_le hδδ'] at ha
+    exact hasDerivAt_log_Gamma (hδ.trans_le ha.1)
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+    (hcont.intervalIntegrable_of_Icc hδδ')
+  rw [intervalIntegral.integral_div] at hftc
+  refine ⟨?_, ?_⟩
+  · exact (hi1.sub (hi2.mul_const (Real.log π))).congr (ae_of_all _ fun u ↦ by
+      simp only [Pi.sub_apply, hψu]; ring)
+  · have e : ∀ u, gfun δ δ' (t - u) * ((Complex.digamma (1 / 4 + I * u / 2)).re - Real.log π) =
+        gfun δ δ' (t - u) * ψu u - gfun δ δ' (t - u) * Real.log π := fun u ↦ by
+      simp only [hψu]; ring
+    simp_rw [e]
+    rw [integral_sub hi1 (hi2.mul_const _), integral_mul_const, he1, he2,
+      intervalIntegral.integral_const_mul]
+    rw [show (∫ a in δ..δ', (Complex.digamma (1 / 4 + a / 2 + I * t / 2)).re) =
+      2 * (Real.log ‖Complex.Gamma ((1 / 2 + δ' + t * I) / 2)‖ -
+        Real.log ‖Complex.Gamma ((1 / 2 + δ + t * I) / 2)‖) by linarith]
+    field_simp
+
 end MertensNote
