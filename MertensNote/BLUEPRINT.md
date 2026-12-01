@@ -292,9 +292,10 @@ the partition and the parameters of the pieces, and `pieceSum42` for `∑_j (e^{
 Differences from the note: the pieces are numbered from `0`; `σ̃_j > 0` is required (the note's
 `2k/σ̃²` is `∞` for `σ̃ = 0`, Lean's `0`); Lemma 4.4 states `|M(x)| ≤ √x e^G` in place of
 `log(|M(x)|/√x) ≤ G` (no `log 0`), and its last claim, (1.4) with `c = G log L₁/L₁`, assumes
-`G ≥ 0` (for `G < 0` it can fail). **N**: (4.2) from Lemma 4.1 and Proposition 3.3 (the integral of
-Lemma 4.1 is at most that of `w/|ζ|` over `[t₀, ĀT̄)`, split along the partition); Lemma 4.4 from
-(4.2) by monotonicity in `L`.
+`G ≥ 0` (for `G < 0` it can fail). (4.2): **L** (`proof_bound_4_2` in
+`MertensNote/Proofs/Bound42.lean`), from Lemma 4.1 and Proposition 3.3: the integral of Lemma 4.1
+is at most that of `w/|ζ|` over `[t₀, ĀT̄)`, split along the partition; each piece by Proposition 3.3
+with `w` restricted to it. Lemma 4.4: **N**, from (4.2) by monotonicity in `L`.
 
 **4.5 Theorem 1.1.**
 - `10^16 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 816 intervals of the small certificate, with the
@@ -330,7 +331,8 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   (from B1), Lemma 2.4 (from A3) and Lemma 3.4 (i) (from B3); Lemma 3.2 (no hypotheses);
   Prop. 3.3 (from Prop. 2.2); identity (2.4) (from `ZetaHadamard.v1` and C1); Lemma 4.1 (from
   Prop. 2.2, Lemma 2.5 and C2); Prop. 2.2 from (2.6) (`ineq_2_6`), Lemmas 2.1 and 2.4, B2, A5 and C2;
-  (2.6) from `WeilExplicitFormula.v1` (E3), (2.4), A1, A2 and B1.
+  (2.6) from `WeilExplicitFormula.v1` (E3), (2.4), A1, A2 and B1; (4.2) from Lemma 4.1 and
+  Prop. 3.3.
   All with the standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
   `f0ed8c5`), at the ICERM fork's versions; ported here the same day (`MertensNote/Classical/`),
