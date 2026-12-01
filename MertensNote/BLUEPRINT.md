@@ -286,7 +286,15 @@ junk value of a non-integrable integral.
 closed forms of `J_0`, `J_1`. Numerics with huge `L`, such as `L/D² ≥ 2.9·10^35`: monotonicity
 arguments plus a few interval evaluations.
 
-**4.4 (4.2) and Lemma 4.4** (one parameter set on a whole interval of `L`). **N**: monotonicity in `L`.
+**4.4 (4.2) and Lemma 4.4** (one parameter set on a whole interval of `L`). Statements in
+`MertensNote/Model.lean` (`bound_4_2`, `lemma_4_4`), with `Admissible42` for the conditions on `δ`,
+the partition and the parameters of the pieces, and `pieceSum42` for `∑_j (e^{C_j} F_j 𝔐_j + ω_j 𝔈_j)`.
+Differences from the note: the pieces are numbered from `0`; `σ̃_j > 0` is required (the note's
+`2k/σ̃²` is `∞` for `σ̃ = 0`, Lean's `0`); Lemma 4.4 states `|M(x)| ≤ √x e^G` in place of
+`log(|M(x)|/√x) ≤ G` (no `log 0`), and its last claim, (1.4) with `c = G log L₁/L₁`, assumes
+`G ≥ 0` (for `G < 0` it can fail). **N**: (4.2) from Lemma 4.1 and Proposition 3.3 (the integral of
+Lemma 4.1 is at most that of `w/|ζ|` over `[t₀, ĀT̄)`, split along the partition); Lemma 4.4 from
+(4.2) by monotonicity in `L`.
 
 **4.5 Theorem 1.1.**
 - `10^16 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 816 intervals of the small certificate, with the
