@@ -281,4 +281,90 @@ lemma isTestFunctionNode_testF {N δ δ' t : ℝ} (hN : 1 < N) (hδ : 0 < δ) (h
   obtain ⟨K, hK⟩ := lipschitzWith_testF (t := t) hN hδ hδδ'
   exact isTestFunctionNode_of_lipschitzWith hK (hasCompactSupport_testF hN hδ hδδ') one_pos
 
+/-! ## `Φ(s)` -/
+
+/-- `m(z) = ∫_δ^{δ'} M_a(z) da`. -/
+noncomputable def mfun (N δ δ' : ℝ) (z : ℂ) : ℂ := ∫ a in δ..δ', majorant a N z
+
+/-- `∫_ℝ ∫_δ^{δ'} f(a, v) da dv = ∫_δ^{δ'} ∫_ℝ f(a, v) dv da` for complex `f` dominated by
+`C h(v)`. -/
+lemma swap_interval_complex {f : ℝ → ℝ → ℂ} {δ δ' C : ℝ} {h : ℝ → ℝ} (hδδ' : δ ≤ δ')
+    (hf : Measurable (Function.uncurry f)) (hh : Integrable h)
+    (hbound : ∀ a ∈ Ioc δ δ', ∀ v, ‖f a v‖ ≤ C * h v) :
+    ∫ v, (∫ a in δ..δ', f a v) = ∫ a in δ..δ', (∫ v, f a v) := by
+  have hint : Integrable (Function.uncurry f) ((volume.restrict (Ioc δ δ')).prod volume) := by
+    refine Integrable.mono' (Integrable.mul_prod (integrable_const C) hh)
+      hf.aestronglyMeasurable ?_
+    rw [show (volume.restrict (Ioc δ δ')).prod (volume : Measure ℝ) =
+        (volume.prod volume).restrict (Ioc δ δ' ×ˢ univ) by
+      rw [← Measure.prod_restrict, Measure.restrict_univ]]
+    exact ae_restrict_of_forall_mem (measurableSet_Ioc.prod MeasurableSet.univ) fun p hp ↦
+      hbound p.1 hp.1 p.2
+  simp only [intervalIntegral.integral_of_le hδδ']
+  exact (integral_integral_swap hint).symm
+
+lemma norm_hatM_exp_le {N δ δ' a x : ℝ} (hN : 1 < N) (hδ : 0 < δ) (ha : a ∈ Ioc δ δ') (z : ℂ) :
+    ‖(hatM a N x : ℂ) * Complex.exp (2 * π * I * x * z)‖ ≤
+      π * (1 + 1 / Real.sinh (δ * Real.log N / 2) ^ 2) *
+        Real.exp (2 * π * (Real.log N / (2 * π)) * |z.im|) *
+        Set.indicator (Icc (-(Real.log N / (2 * π))) (Real.log N / (2 * π))) (fun _ ↦ (1 : ℝ))
+          x := by
+  have hA0 : 0 ≤ Real.log N / (2 * π) := by
+    have := Real.log_pos hN
+    have := Real.pi_pos
+    positivity
+  by_cases hx : x ∈ Icc (-(Real.log N / (2 * π))) (Real.log N / (2 * π))
+  · rw [Set.indicator_of_mem hx, mul_one, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+      Complex.norm_exp]
+    have h1 := abs_hatM_le (ξ := x) hN hδ ha.1.le
+    have h2 : (2 * π * I * x * z).re ≤ 2 * π * (Real.log N / (2 * π)) * |z.im| := by
+      have : (2 * π * I * x * z).re = -(2 * π * x * z.im) := by simp; try ring
+      rw [this]
+      have hxA : |x| ≤ Real.log N / (2 * π) := abs_le.2 hx
+      have := Real.pi_pos
+      calc -(2 * π * x * z.im) ≤ |2 * π * x * z.im| := neg_le_abs _
+        _ = 2 * π * |x| * |z.im| := by rw [abs_mul, abs_mul, abs_of_pos (by positivity)]
+        _ ≤ 2 * π * (Real.log N / (2 * π)) * |z.im| := by gcongr
+    exact mul_le_mul h1 (Real.exp_le_exp.2 h2) (Real.exp_pos _).le (by positivity)
+  · rw [Set.indicator_of_notMem hx, mul_zero]
+    have hx' : Real.log N / (2 * π) ≤ |x| := by
+      rw [mem_Icc, not_and_or, not_le, not_le] at hx
+      rcases hx with h | h
+      · rw [abs_of_neg (by linarith)]
+        linarith
+      · rw [abs_of_pos (by linarith)]
+        exact h.le
+    rw [hatM_eq_zero (hδ.trans ha.1) hN hx', Complex.ofReal_zero, zero_mul, norm_zero]
+
+/-- `Φ(s) = m(t + i(s - 1/2))`, when `a² + (t + i(s - 1/2))² ≠ 0` for `δ ≤ a ≤ δ'`. -/
+lemma Phi_testF {N δ δ' t : ℝ} (hN : 1 < N) (hδ : 0 < δ) (hδδ' : δ ≤ δ') {s : ℂ}
+    (hs : ∀ a ∈ Icc δ δ', (a : ℂ) ^ 2 + (t + I * (s - 1 / 2)) ^ 2 ≠ 0) :
+    Inputs.Phi (testF N δ δ' t) s = mfun N δ δ' (t + I * (s - 1 / 2)) := by
+  set z : ℂ := t + I * (s - 1 / 2) with hz
+  have e1 : ∀ x : ℝ, testF N δ δ' t x * Complex.exp (-(s - 1 / 2) * (2 * π * x)) =
+      ∫ a in δ..δ', (hatM a N x : ℂ) * Complex.exp (2 * π * I * x * z) := by
+    intro x
+    unfold testF hatm
+    rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_ofReal]
+    have : Complex.exp (2 * π * I * t * x) * Complex.exp (-(s - 1 / 2) * (2 * π * x)) =
+        Complex.exp (2 * π * I * x * z) := by
+      rw [← Complex.exp_add, hz]
+      congr 1
+      linear_combination (-(2 * π * x * (s - 1 / 2))) * Complex.I_sq
+    rw [mul_comm (Complex.exp (2 * π * I * t * x)), mul_assoc, this]
+  unfold Inputs.Phi
+  simp_rw [e1]
+  have hA0 : 0 ≤ Real.log N / (2 * π) := by
+    have := Real.log_pos hN
+    have := Real.pi_pos
+    positivity
+  rw [swap_interval_complex hδδ' (by unfold hatM; fun_prop)
+    ((integrableOn_const (C := (1 : ℝ)) measure_Icc_lt_top.ne).integrable_indicator
+      measurableSet_Icc)
+    (fun a ha v ↦ norm_hatM_exp_le hN hδ ha z)]
+  unfold mfun
+  refine intervalIntegral.integral_congr fun a ha ↦ ?_
+  rw [uIcc_of_le hδδ'] at ha
+  exact integral_hatM_exp (hδ.trans_le ha.1) hN (hs a ha)
+
 end MertensNote
