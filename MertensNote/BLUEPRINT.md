@@ -5,8 +5,9 @@
 note to what it needs and to where it stands. Numbering is the note's.
 
 Legend: **I** = an IEANTN node (statement in IEANTN); **L** = proved in Lean (in the library or a
-package); **C** = a classical input, stated in `MertensNote/Inputs.lean` (A1–C2 are the library chat's task,
-`MertensNote/TASK_classical_inputs.md`; D1–D2 are ported here, see below); **N** = the note's own argument, to be formalized here;
+package); **C** = a classical input, stated in `MertensNote/Inputs.lean` (A1–C2 proved by the library
+chat, `MertensNote/TASK_classical_inputs.md`, and ported in `MertensNote/Classical/`; D1–D2 ported
+in `MertensNote/Hilbert/`); **N** = the note's own argument, to be formalized here;
 **#** = numerics.
 
 ## 0. The target, and the shape in IEANTN
@@ -65,7 +66,11 @@ Proposed layout (to be agreed with Harald, and then with Tao):
   | new: `|M(x)| ≤ √x` for `1 ≤ x ≤ 10^16` [Hur18; CH25, Lemma 6.7] | Theorem 1.1, `x ≤ 10^16` | to state; citation |
   | new: the numerics of §4.2 (the small certificate) | Theorem 1.1, `10^16 ≤ x ≤ exp(10^40)` | to state; computation first (§5 below) |
 
-- The classical inputs are used inside the solution. A1–C2 are being proved by the library chat.
+- The classical inputs are used inside the solution. A1–C2 are **L**: proved by the library chat and
+  ported in `MertensNote/Classical/` (standard axioms only); `MertensNote/Discharge.lean` combines
+  them with the proofs that took them as hypotheses (`lemma_2_1_holds`, `lemma_2_4_holds`,
+  `lemma_3_4_i_holds`, `identity_2_4_of`, `ineq_2_6_of`, `proposition_2_2_of`,
+  `proposition_3_3_of`, `lemma_4_1_of`).
   D1–D2 (Montgomery–Vaughan) come from `calr3/ternary-goldbach` (Apache 2.0):
   `Prelim/HilbertReal.lean` proves the weighted Hilbert inequality with 4.66 in place of 3π/2,
   following Yangjit (arXiv:2203.14950). It is ported in `MertensNote/Hilbert/` (it built at IEANTN's
@@ -320,7 +325,10 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   (2.6) from `WeilExplicitFormula.v1` (E3), (2.4), A1, A2 and B1.
   All with the standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
-  `f0ed8c5`), at the ICERM fork's versions; to be ported here.
+  `f0ed8c5`), at the ICERM fork's versions; ported here the same day (`MertensNote/Classical/`),
+  after merging `main` (`PartialFractions.lean`, which C1 uses). For that, `MertensNote/Hilbert/` no
+  longer imports all of Mathlib (see its `PORTING.md`): `Mathlib.Analysis.BoundedVariation` clashed
+  with the `WeilExplicitFormula` library.
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
   then proofs in an order that never waits on the library chat:
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2 (done); Lemma 4.4.
@@ -328,8 +336,7 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   3. Prop. 2.2 (done from (2.6)) and (2.6) (done, from `WeilExplicitFormula.v1`, (2.4), A1, A2, B1).
   4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5, Lemma 4.1 (done), Lemma 4.2 (done), Prop. 4.3.
   5. The assembly.
-- **Laptop (later):** Task 8, `ZetaZeroLocations.v1`, the ports of the library chat's commits to
-  IEANTN's versions.
+- **Laptop (later):** Task 8, `ZetaZeroLocations.v1`.
 
 ## 6. Decisions for Harald
 

@@ -27,6 +27,11 @@ import MertensNote.Proofs.TestFunction
 import MertensNote.Proofs.Ineq26
 import MertensNote.Proofs.Ineq26Terms
 import MertensNote.Proofs.Ineq26Proof
+import MertensNote.Classical.Integrals
+import MertensNote.Classical.Digamma
+import MertensNote.Classical.Binet
+import MertensNote.Classical.Zeta
+import MertensNote.Discharge
 
 /-!
 # The Mertens note: statements

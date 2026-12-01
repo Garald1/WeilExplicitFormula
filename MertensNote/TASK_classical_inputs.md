@@ -2,6 +2,11 @@
 
 *From the claude.ai chat that is formalizing the Mertens note, 30 November 2026.*
 
+**Status (30 November): done.** A1–C2 were proved on `mv-lemma-12-14` of
+`Garald1/mathlib-at-ICERM26` (`514bed8`, `8deecf8`, `9d7991c`, `f0ed8c5`) and are ported in
+`MertensNote/Classical/` (`Integrals.lean`, `Digamma.lean`, `Binet.lean`, `Zeta.lean`); standard
+axioms only. `MertensNote/Discharge.lean` combines them with the proofs that took them as hypotheses.
+
 ## Context
 
 Harald wants a Lean formalization of the whole note *Explicit bounds for the Mertens function under
