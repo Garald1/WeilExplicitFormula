@@ -10,7 +10,7 @@ import MertensNote.Proofs.Newman
 import MertensNote.Proofs.Averaging
 import MertensNote.Proofs.Subgaussian
 import MertensNote.Proofs.Digamma
-import MertensNote.Proofs.Bound42
+import MertensNote.Proofs.Lemma44
 
 /-!
 # The results with the classical inputs discharged
@@ -67,5 +67,10 @@ theorem lemma_4_1_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExpli
 theorem bound_4_2_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula)
     (h25 : lemma_2_5) : bound_4_2 :=
   proof_bound_4_2 (lemma_4_1_of hE2 hE3 h25) (proposition_3_3_of hE2 hE3)
+
+/-- **Lemma 4.4** from `ZetaHadamard.v1`, `WeilExplicitFormula.v1` and Lemma 2.5. -/
+theorem lemma_4_4_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula)
+    (h25 : lemma_2_5) : lemma_4_4 :=
+  proof_lemma_4_4 (bound_4_2_of hE2 hE3 h25)
 
 end MertensNote

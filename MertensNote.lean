@@ -33,6 +33,7 @@ import MertensNote.Classical.Binet
 import MertensNote.Classical.Zeta
 import MertensNote.Discharge
 import MertensNote.Proofs.Bound42
+import MertensNote.Proofs.Lemma44
 
 /-!
 # The Mertens note: statements

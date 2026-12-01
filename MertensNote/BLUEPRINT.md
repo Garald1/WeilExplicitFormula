@@ -295,7 +295,11 @@ Differences from the note: the pieces are numbered from `0`; `σ̃_j > 0` is req
 `G ≥ 0` (for `G < 0` it can fail). (4.2): **L** (`proof_bound_4_2` in
 `MertensNote/Proofs/Bound42.lean`), from Lemma 4.1 and Proposition 3.3: the integral of Lemma 4.1
 is at most that of `w/|ζ|` over `[t₀, ĀT̄)`, split along the partition; each piece by Proposition 3.3
-with `w` restricted to it. Lemma 4.4: **N**, from (4.2) by monotonicity in `L`.
+with `w` restricted to it. Lemma 4.4: **L** (`proof_lemma_4_4` in `MertensNote/Proofs/Lemma44.lean`),
+from (4.2) by monotonicity in `L`: `η` decreases (in place of the note's logarithmic derivative,
+`1 + L ≤ (1 + L₁)e^{u/(1+L₁)}` and `log(2T/c₁) ≤ A(1 + u(1/2 + 1/L₁²)/A)` with `u = L - L₁`,
+`A = log(2T₁/c₁(L₁)) ≥ 10`, against `e^{u/2}`), `Δ/√x ≤ Δ₁`, and `log L/L` decreases for `L ≥ e`
+(Mathlib's `Real.log_div_self_antitoneOn`).
 
 **4.5 Theorem 1.1.**
 - `10^16 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 816 intervals of the small certificate, with the
@@ -332,7 +336,7 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   Prop. 3.3 (from Prop. 2.2); identity (2.4) (from `ZetaHadamard.v1` and C1); Lemma 4.1 (from
   Prop. 2.2, Lemma 2.5 and C2); Prop. 2.2 from (2.6) (`ineq_2_6`), Lemmas 2.1 and 2.4, B2, A5 and C2;
   (2.6) from `WeilExplicitFormula.v1` (E3), (2.4), A1, A2 and B1; (4.2) from Lemma 4.1 and
-  Prop. 3.3.
+  Prop. 3.3; Lemma 4.4 from (4.2).
   All with the standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
   `f0ed8c5`), at the ICERM fork's versions; ported here the same day (`MertensNote/Classical/`),
@@ -341,7 +345,7 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   with the `WeilExplicitFormula` library.
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
   then proofs in an order that never waits on the library chat:
-  1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2 (done); Lemma 4.4.
+  1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2, (4.2), Lemma 4.4 (done).
   2. Lemma 2.1 (done) and Lemma 3.2 (done).
   3. Prop. 2.2 (done from (2.6)) and (2.6) (done, from `WeilExplicitFormula.v1`, (2.4), A1, A2, B1).
   4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5, Lemma 4.1 (done), Lemma 4.2 (done), Prop. 4.3.
