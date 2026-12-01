@@ -319,7 +319,9 @@ from (4.2) by monotonicity in `L`: `η` decreases (in place of the note's logari
 - `10^16 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 816 intervals of the small certificate, with the
   numerics node.
 - `log x ≥ 10^40`: Prop. 4.3; (1.4) with `c = 0.5` follows from it, since
-  `(β/2) log log x ≤ (log log x - log 24)/2` once `log log x ≥ 71`.
+  `(β/2) log log x ≤ (log log x - log 24)/2` once `log log x ≥ 71`: **L**
+  (`bound_half_of_proposition_4_3`; with `bound_mono`, this gives all five clauses of (1.4) for
+  `log x ≥ 10^40`).
 - `x ≤ 10^16`: the Hurst node (see the message of 1 December for alternatives).
 
 ## 4. Numerics (§4.2 of the note)

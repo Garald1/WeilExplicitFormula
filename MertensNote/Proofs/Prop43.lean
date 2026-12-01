@@ -971,4 +971,58 @@ theorem proof_proposition_4_3 (h41 : lemma_4_1) (h22 : proposition_2_2) (h42 : l
   have hη'' : E / 6 * (1 + exp (-6)) = E / 6 + E * exp (-6) / 6 := by ring
   linarith only [h, hη', hη'', hΔ, h3, h4, hEe, hE0]
 
+/-! ## Consequences for (1.4) -/
+
+/-- `bound c x` increases with `c` when `log log x ≥ 0`. -/
+lemma bound_mono {c c' x : ℝ} (hcc : c ≤ c') (hx : 0 ≤ log x) (hxx : 0 ≤ log (log x)) :
+    bound c x ≤ bound c' x := by
+  unfold bound
+  have : 0 ≤ log x / log (log x) := div_nonneg hx hxx
+  gcongr
+
+lemma log_24_lt : log 24 < 3.2 := by
+  rw [log_lt_iff_lt_exp (by norm_num)]
+  have h : exp 3.2 = exp 3 * exp 0.2 := by rw [← exp_add]; norm_num
+  rw [h]
+  have h3 := exp_three_gt
+  have h2 := add_one_le_exp (0.2 : ℝ)
+  nlinarith
+
+lemma log_27_4_lt : log (27 / 4) < 1.92 := by
+  rw [log_lt_iff_lt_exp (by norm_num)]
+  have h : exp 1.92 = exp 2 * exp (-0.08) := by rw [← exp_add]; norm_num
+  rw [h]
+  have h2 := exp_two_gt
+  have h1 := add_one_le_exp (-0.08 : ℝ)
+  nlinarith
+
+/-- (1.4) with `c = 1/2` for `log x ≥ 10^40`, from Proposition 4.3 (the note: "In particular, (1.4)
+holds with `c = (β/2)(1 - log 24/log log x)^{-1} ≤ 0.4945` for `log x ≥ 10^40`"). -/
+theorem bound_half_of_proposition_4_3 (h43 : proposition_4_3) :
+    RiemannHypothesis → ∀ x : ℝ, 10 ^ 40 ≤ log x → |mertens x| ≤ bound 0.5 x := by
+  intro hRH x hx
+  refine (h43 hRH x hx).trans ?_
+  unfold bound
+  have hL0 : 0 < log x := lt_of_lt_of_le (by norm_num) hx
+  have hll := eighty_lt_log hx
+  have h24 := log_24_lt
+  have hA := log_27_4_lt
+  have hA0 : 0 < log (27 / 4) := log_pos (by norm_num)
+  have hd : 0 < log (log x) - log 24 := by linarith
+  have hk : 6.4 ≤ log (log x) * (2 - log (27 / 4)) := by
+    nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ log (log x) - 80)
+      (by linarith : (0 : ℝ) ≤ 2 - log (27 / 4) - 0.08)]
+  have hexp : log (27 / 4) / 4 * (log x / (log (log x) - log 24)) ≤
+      0.5 * (log x / log (log x)) := by
+    rw [div_mul_div_comm,
+      show (0.5 : ℝ) * (log x / log (log x)) = log x / (2 * log (log x)) by
+        rw [div_eq_mul_inv, div_eq_mul_inv, mul_inv]; ring,
+      div_le_div_iff₀ (by positivity) (by linarith)]
+    nlinarith
+  have hs : 0 ≤ √x := sqrt_nonneg x
+  calc √x / 5 * exp (log (27 / 4) / 4 * (log x / (log (log x) - log 24)))
+      ≤ √x * exp (0.5 * (log x / log (log x))) := by
+        gcongr
+        linarith
+
 end MertensNote
