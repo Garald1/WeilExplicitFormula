@@ -21,6 +21,7 @@ import MertensNote.Proofs.Identity24
 import MertensNote.Proofs.MoebiusBounds
 import MertensNote.Proofs.ThreeLines
 import MertensNote.Proofs.Newman
+import MertensNote.Proofs.Prop22
 
 /-!
 # The Mertens note: statements

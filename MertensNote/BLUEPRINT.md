@@ -134,12 +134,21 @@ and Lipschitz. **N**, from 2.1.
 
 Together they cancel the last three terms of (2.4). **N**.
 
-**2.6 Identity (2.6) and `δ' → ∞`.** `log|ζ(s')| → 0` (from the Dirichlet series, `ζ(s') → 1`), and
-`I_n^{(δ')} → I_n` by monotone and dominated convergence. **N**.
+**2.6 Identity (2.6), as an inequality.** `ineq_2_6` in `MertensNote/Results.lean`: (2.6) for finite
+`δ'`, with `-∑_γ w(t - γ) ≤ 0` dropped. It is what 2.3–2.5 produce. **N**.
 
-**2.7 Bounds (i)–(iii), giving (2.2).** **N**. They use Lemma 2.4, `(1/2π)∫w = κ` (from 2.1),
-**C**-B2 (`∫ P_a(v)√|v| dv = π√(2a)`), `log(1 + y) ≤ √y`, `|sin²(z log N/2)| ≤ cosh²(log N/4)` for
-`Im z = 1/2`, and `|a² + z²| ≥ t²`.
+**2.7 From (2.6) to (2.2).** **L** (`proof_proposition_2_2` in `MertensNote/Proofs/Prop22.lean`), from
+`ineq_2_6`, Lemmas 2.1 and 2.4, **C**-B2, **C**-A5 and **C**-C2. The note lets `δ' → ∞` in (2.6) and then
+bounds; here each term of (2.6) is bounded for finite `δ'` and the limit is taken at the end:
+- `log(1/|ζ(s')|) ≤ log(σ'/(σ' - 1)) ≤ 1/(δ' - 1/2)` (C2);
+- (iii): `|sin(z log N/2)|² ≤ cosh²(log N/4)` and `|a² + z²| ≥ t²` for `z = t + i/2`, then
+  `∫_δ^{δ'} ≤ ∫_δ^∞`;
+- (ii): Lemma 2.4 and `log(1 + y) ≤ √y` (from `e^x ≥ 1 + x + x²/2 + x³/6`), then `(1/2π)∫ w =
+  κ(N, δ) - κ(N, δ')` (Lemma 2.1 and Tonelli) and `∫ w(v)√|v| dv ≤ π√2 J_{1/2}` (B2 and Tonelli).
+  A5 (`Re ψ(1/4 + iy) ≥ ψ(1/4)`) gives the integrability of `w(t - u)(Re ψ(1/4 + iu/2) - log π)`.
+  B2 gives the integrability of `P_a(v)√|v|`, since its integral `π√(2a)` is not `0`;
+- the prime sum differs from `X(t)` by at most `∑_{n<N} Λ(n) n^{-1/2}|I_n - I_n^{(δ')}|`;
+- `κ(N, δ') → 0`, `1/(δ' - 1/2) → 0` and `I_n^{(δ')} → I_n` (for `n < N` with `Λ(n) ≠ 0`).
 
 **2.8 After Proposition 2.2.** The closed forms of `J_0` and `J_1`, used in Prop. 4.3, and
 `J_{1/2} ≤ √(J_0 J_1)` (Cauchy–Schwarz). **N**. The series (2.3) is used only in the numerics.
@@ -292,14 +301,16 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   Lemma 3.1, Lemma 3.4 (ii), the `χ`-count; Lemma 3.4 (iii) and Lemma 4.2 (from RS62); Lemma 2.1
   (from B1), Lemma 2.4 (from A3) and Lemma 3.4 (i) (from B3); Lemma 3.2 (no hypotheses);
   Prop. 3.3 (from Prop. 2.2); identity (2.4) (from `ZetaHadamard.v1` and C1); Lemma 4.1 (from
-  Prop. 2.2, Lemma 2.5 and C2). All with the standard axioms only.
+  Prop. 2.2, Lemma 2.5 and C2); Prop. 2.2 from (2.6) (`ineq_2_6`), Lemmas 2.1 and 2.4, B2, A5 and C2.
+  All with the standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
   `f0ed8c5`), at the ICERM fork's versions; to be ported here.
 - **Here, then:** Lean statements of every numbered result of §§2–4 (as with 12.13, for Harald to read),
   then proofs in an order that never waits on the library chat:
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2 (done); Lemma 4.4.
   2. Lemma 2.1 (done) and Lemma 3.2 (done).
-  3. Prop. 2.2 (hypotheses `WeilExplicitFormula.v1`, `ZetaHadamard.v1`, A1, A2, B2).
+  3. Prop. 2.2: done from (2.6); (2.6) itself (hypotheses `WeilExplicitFormula.v1`, (2.4), Lemma 2.1,
+     A1, A2).
   4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5, Lemma 4.1 (done), Lemma 4.2 (done), Prop. 4.3.
   5. The assembly.
 - **Laptop (later):** Task 8, `ZetaZeroLocations.v1`, the ports of the library chat's commits to

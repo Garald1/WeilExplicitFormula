@@ -104,6 +104,31 @@ def identity_2_4 : Prop :=
         Real.log (‖Complex.Gamma ((1 / 2 + δ + t * I) / 2)‖ /
           ‖Complex.Gamma ((1 / 2 + δ' + t * I) / 2)‖))
 
+/-- `w(z) = sin²(z log N/2) W(z)` with `W(z) = ∫_δ^{δ'} a da/((a² + z²) sinh²(a log N/2))`: the
+part of `m = ∫_δ^{δ'} M_a da` that is not `g`, in the proof of Proposition 2.2. -/
+noncomputable def wfun (N δ δ' : ℝ) (z : ℂ) : ℂ :=
+  Complex.sin (z * Real.log N / 2) ^ 2 *
+    ∫ a in δ..δ', (a : ℂ) / ((a ^ 2 + z ^ 2) * ((Real.sinh (a * Real.log N / 2) ^ 2 : ℝ) : ℂ))
+
+/-- `I_y^{(δ')} = ∫_δ^{δ'} (y^{-a} - y^a N^{-2a})/(1 - N^{-a})² da`, the weight of (2.6). -/
+noncomputable def weightIfin (N δ δ' y : ℝ) : ℝ :=
+  ∫ a in δ..δ', (y ^ (-a) - y ^ a * N ^ (-2 * a)) / (1 - N ^ (-a)) ^ 2
+
+/-- **(2.6)**, with the sum `∑_γ w(t - γ) ≥ 0` dropped (so an inequality). Under RH, for `N > 1`,
+`0 < δ < δ'` and `t > 0`, with `s = 1/2 + δ + it` and `s' = 1/2 + δ' + it`,
+`log(1/|ζ(s)|) ≤ log(1/|ζ(s')|) + 2 Re w(t + i/2) + (1/2π) ∫ w(t - u) (Re ψ(1/4 + iu/2) - log π) du
+  - ∑_{n<N} Λ(n) n^{-1/2} I_n^{(δ')} cos(t log n)`.
+This is the step of the proof of Proposition 2.2 that uses the explicit formula; the rest of the
+proof (the bounds (i)–(iii) and `δ' → ∞`) starts from it. -/
+def ineq_2_6 : Prop :=
+  RiemannHypothesis → ∀ N δ δ' t : ℝ, 1 < N → 0 < δ → δ < δ' → 0 < t →
+    Real.log (1 / ‖riemannZeta (1 / 2 + δ + t * I)‖) ≤
+      Real.log (1 / ‖riemannZeta (1 / 2 + δ' + t * I)‖) + 2 * (wfun N δ δ' (t + I / 2)).re +
+      1 / (2 * π) * (∫ u : ℝ, (wfun N δ δ' ((t - u : ℝ) : ℂ)).re *
+        ((Complex.digamma (1 / 4 + I * u / 2)).re - Real.log π)) -
+      ∑ n ∈ Finset.range ⌈N⌉₊, ArithmeticFunction.vonMangoldt n / Real.sqrt n *
+        weightIfin N δ δ' n * Real.cos (t * Real.log n)
+
 /-- **Proposition 2.2.** Under RH, for `δ > 0`, `N > 1` and `t > 0`,
 `log(1/|ζ(1/2 + δ + it)|) ≤ κ log((t + 1/2)/2π) + R(t) + X(t)`. -/
 def proposition_2_2 : Prop :=
