@@ -10,6 +10,9 @@ import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Topology.EMetricSpace.BoundedVariation
+import Mathlib.Topology.Order.LeftRightLim
+import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 import MertensNote.IEANTNZeta
 
 /-!
@@ -165,5 +168,38 @@ def ZetaPartialFractions : Prop :=
       (deriv riemannZeta s / riemannZeta s - deriv riemannZeta w / riemannZeta w
         + (Complex.digamma (s / 2 + 1) - Complex.digamma (w / 2 + 1)) / 2
         + 1 / (s - 1) - 1 / (w - 1))
+
+/-- `Φ(s) = ∫ F(x) e^{-(s - 1/2) 2π x} dx`, in the statement of E3. A copy of the definition in the
+IEANTN draft node `WeilExplicitFormula.v1` (`WeilExplicitFormula.Phi`). -/
+noncomputable def Phi (F : ℝ → ℂ) (s : ℂ) : ℂ :=
+  ∫ x : ℝ, F x * Complex.exp (-(s - 1 / 2) * (2 * π * x))
+
+/-- The node's `IsTestFunction`: the same conditions as `IsTestFunction`, as a conjunction. A copy
+of the definition in the IEANTN draft node `WeilExplicitFormula.v1`. -/
+def IsTestFunctionNode (F : ℝ → ℂ) (δ₀ : ℝ) : Prop :=
+  0 < δ₀ ∧
+  MeasureTheory.Integrable (fun x : ℝ ↦ (Real.exp ((1 + 2 * δ₀) * Real.pi * |x|) : ℂ) * F x) ∧
+  BoundedVariationOn (fun x : ℝ ↦ (Real.exp ((1 + 2 * δ₀) * Real.pi * |x|) : ℂ) * F x) Set.univ ∧
+  (∀ x : ℝ, F x = (Function.leftLim F x + Function.rightLim F x) / 2) ∧
+  (fun x : ℝ ↦ F x + F (-x) - 2 * F 0) =O[nhds 0] (fun x : ℝ ↦ x)
+
+/-- The node's right-hand side of (12.22) for `q = 1`. A copy of the definition in the IEANTN draft
+node `WeilExplicitFormula.v1`. -/
+noncomputable def rhsNode (F : ℝ → ℂ) : ℂ :=
+  Phi F 0 + Phi F 1
+    + (Complex.digamma (1 / 4) - (Real.log Real.pi : ℂ)) * F 0 / (2 * Real.pi)
+    - (∑' n : ℕ, ((ArithmeticFunction.vonMangoldt n / Real.sqrt n : ℝ) : ℂ) *
+        (F (-(Real.log n / (2 * Real.pi))) + F (Real.log n / (2 * Real.pi)))) / (2 * Real.pi)
+    + ∫ x in Set.Ioi (0 : ℝ),
+        ((Real.exp (-(Real.pi * x)) / (1 - Real.exp (-(4 * Real.pi * x))) : ℝ) : ℂ) *
+          (2 * F 0 - F x - F (-x))
+
+/-- **E3. Weil's explicit formula**, Montgomery–Vaughan Theorem 12.13 with `q = 1` (proof of (2.6)).
+A copy of the conclusion `WeilExplicitFormula.v1.theorem_12_13` of the IEANTN draft node
+(`WeilExplicitFormula.Theorem_12_13` in this repository, proved there from the residue theorem). -/
+def WeilExplicitFormula : Prop :=
+  ∀ (F : ℝ → ℂ) (δ₀ : ℝ), IsTestFunctionNode F δ₀ →
+    Filter.Tendsto (fun T : ℝ ↦ zetaZeroesSum (Set.Ioo 0 1) (Set.Icc (-T) T) (Phi F))
+      Filter.atTop (nhds (rhsNode F))
 
 end MertensNote.Inputs

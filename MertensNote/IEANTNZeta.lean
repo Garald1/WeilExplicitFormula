@@ -8,9 +8,10 @@ import Mathlib.Analysis.Meromorphic.Order
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Three definitions of IEANTN's zeta vocabulary, copied verbatim
+# Four definitions of IEANTN's zeta vocabulary, copied verbatim
 
-`zetaZeroes`, `zetaZeroesIn` and `zetaOrder`, with their docstrings, copied character for character
+`zetaZeroes`, `zetaZeroesIn`, `zetaOrder` and `zetaZeroesSum`, with their docstrings, copied
+character for character
 from `IEANTN/Vocabulary/Zeta.lean` (teorth/IEANTN), under the same names in namespace `IEANTN`, so
 that the statements in `MertensNote` read exactly as they will in IEANTN. This package does not
 depend on IEANTN. When the statements move into IEANTN, delete this file and import
@@ -33,5 +34,18 @@ def zetaZeroesIn (I J : Set ℝ) : Set ℂ :=
 
 Used to count zeroes with multiplicity. -/
 noncomputable def zetaOrder (s : ℂ) : ℤ := (meromorphicOrderAt riemannZeta s).untopD 0
+
+/-- The sum of `f` over the zeroes of `ζ` in a rectangle, counted with multiplicity.
+
+**Junk-value warning — read before using this in a statement.**  `tsum` returns `0` when the family
+is not `Summable`, so a statement built from `zetaZeroesSum` can typecheck and be *vacuously* wrong
+rather than false.  This bites in practice: a bare `∑_ρ f(s - ρ)` over the nontrivial zeroes is
+typically **not** summable, because the terms carry a `f(0)/(s - ρ)` tail whose absolute sum
+diverges even after the Riemann–von Mangoldt bound is applied.  The fix is to state the
+pole-subtracted or paired form — `∑_ρ (f(0)/(s-ρ) - F(s-ρ))`, or `∑_ρ (1/ρ + 1/(s-ρ))` — whose
+regularised packets genuinely are summable.  Whenever a node's conclusion contains a sum over
+zeroes, establish summability first, or restate in regularised form. -/
+noncomputable def zetaZeroesSum {α : Type*} [RCLike α] (I J : Set ℝ) (f : ℂ → α) : α :=
+  ∑' ρ : zetaZeroesIn I J, f ρ * (zetaOrder ρ : ℤ)
 
 end IEANTN

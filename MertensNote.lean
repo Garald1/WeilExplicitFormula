@@ -23,6 +23,8 @@ import MertensNote.Proofs.ThreeLines
 import MertensNote.Proofs.Newman
 import MertensNote.Proofs.Prop22
 import MertensNote.Proofs.Transform
+import MertensNote.Proofs.TestFunction
+import MertensNote.Proofs.Ineq26
 
 /-!
 # The Mertens note: statements
