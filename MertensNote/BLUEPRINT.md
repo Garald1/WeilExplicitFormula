@@ -108,31 +108,37 @@ stated was false: at `δ = 1/2`, `t = 0` it fails for all but one `δ'`. No use 
 those points (Proposition 2.2 has `t > 0`; Lemma 2.5 excludes `s = 1`).
 
 **2.3 The functions `m`, `g`, `w`.** `m = ∫_δ^{δ'} M_a da = g + w`, with `w(z) = sin²(z log N/2) W(z)`
-and `W(z) = ∫_δ^{δ'} a da/((a² + z²) sinh²(a log N/2))`. Needed: `m` real on `ℝ`, `m > 0` and `w ≥ 0`
-there, `m = O((1 + |z|)^{-2})` in horizontal strips, `m̂` supported in `|x| ≤ log N/2π`, continuous
-and Lipschitz. **N**, from 2.1.
-- Simplest in Lean: define `m` on `ℂ` as the inverse Fourier transform of `m̂`, an explicit compactly
-  supported function. That makes `m` entire. Then show that it agrees with the formula `g + w` off
-  the imaginary axis, which covers the points `t ± i/2` with `t > 0` that the proof uses.
+and `W(z) = ∫_δ^{δ'} a da/((a² + z²) sinh²(a log N/2))` (`wfun`). On `ℝ`, `w = ∫_δ^{δ'} (M_a - P_a) da ≥ 0`
+and `g(x) = ∫_δ^{δ'} P_a(x) da = gfun δ δ' x`.
+- The Fourier pair (`MertensNote/Proofs/Transform.lean`, **L**): `hatM a N ξ`, the transform of `M_a` in
+  the form of `fourier_majorant` (B1), vanishes for `|ξ| ≥ log N/2π` and is
+  `π(e^{-2πa|ξ|} - q² e^{2πa|ξ|})/(1 - q)²` (`q = N^{-a}`) inside; `integral_hatM_exp`:
+  `∫ M̂_a(ξ) e^{2πiξz} dξ = M_a(z)` for every complex `z` with `a² + z² ≠ 0`, computed directly
+  (four exponential integrals over `[0, log N/2π]`). No Fourier inversion theorem or analytic
+  continuation is needed. `m̂ = ∫_δ^{δ'} M̂_a da`.
 
-**2.4 The explicit formula (2.5)** for `h(z) = m(t - z)`. The note uses [CCM19, Lemma 8]. Here: **I**
-`WeilExplicitFormula.v1` applied to `F(x) = e^{2πitx} m̂(x)`, as in the note's parenthetical remark:
-- `F` satisfies the hypotheses for every `δ₀` (lemma E0 of the 12.13 blueprint, **L** in the
-  library).
-- Under RH, `Φ(ρ) = m(t - γ)` by Fourier inversion. The sum converges absolutely (`m ≥ 0`, decay
-  `|z|^{-2}`), so the node's symmetric limit is the full sum.
-- `Φ(0) + Φ(1) = m(t - i/2) + m(t + i/2) = 2 Re m(t + i/2)`.
-- The prime sum: `m̂` is real and even, so `F(x) + F(-x) = 2 cos(2πtx) m̂(x)`.
-- The `Γ`-terms: **C**-A1 (Gauss's integral) and Tonelli: after `ψ(1/4)` is split off, the integrand
-  `m(t-u) e^{-w/4}(1 - cos(uw/2))/(1 - e^{-w})` is nonnegative; substitute `w = 4πx`.
+**2.4 The explicit formula (2.5)**, from **I** `WeilExplicitFormula.v1` (`Theorem_12_13` in this
+repository) applied to `F(x) = e^{2πitx} m̂(x)`. Plan (**N**):
+- `F` is Lipschitz with compact support, so `IsTestFunction.of_lipschitzWith` and
+  `isTestFunctionNode_iff` (both **L** in this repository) give the hypotheses.
+- `Φ(s) = ∫_δ^{δ'} M_a(t + i(s - 1/2)) da` (Fubini on `[δ, δ'] × [-log N/2π, log N/2π]` and
+  `integral_hatM_exp`). Under RH `Φ(ρ) = m(t - γ)`; `Φ(0) + Φ(1) = 2 Re m(t + i/2)`.
+- The zero sum: the node gives the limit of the sums over `|γ| ≤ T`. Since `m ≥ g` on `ℝ`, the partial
+  sums of `∑ g(t - γ)` are at most those of `∑ m(t - γ)`, and they converge to the sum in (2.4).
+- The prime sum is finite: `m̂(log n/2π) = π I_n^{(δ')}` for `n ≤ N` and `0` for `n ≥ N`.
+- The `Γ`-terms equal `(1/2π) ∫ m(t - u)(Re ψ(1/4 + iu/2) - log π) du`: **C**-A1 at `1/4 + iu/2` and at
+  `1/4` gives `Re ψ(1/4 + iu/2) - ψ(1/4) = ∫₀^∞ e^{-y/4}(1 - cos(uy/2))/(1 - e^{-y}) dy`; Tonelli
+  (everything nonnegative, `m > 0`); `∫ m(t - u) cos(uy/2) du = cos(ty/2) m̂(y/4π)` from the forward
+  transform (`fourier_majorant_eq_hatM`, B1) and `m` even; then `y = 4πx`.
 
-**2.5 The `g`-terms.** Three facts:
-- `2 Re g(t + i/2) = log|s'(s'-1)| - log|s(s-1)|`, because `δ² + (t + i/2)² = (s-1)s̄`;
-- `ĝ(0) = π(δ' - δ)`;
-- `(1/2π)∫ g(t - u) φ(u) du = log|Γ(s'/2)/Γ(s/2)|`, with `φ(u) = Re ψ(1/4 + iu/2)`. This one is
-  **C**-A2 integrated over `a`, with the fundamental theorem of calculus for `log|Γ|`.
+**2.5 The `g`-terms.** Three facts (**N**):
+- `∫_δ^{δ'} 2 Re P_a(t + i/2) da = log|s'(s'-1)| - log|s(s-1)|`, because `a² + (t + i/2)² =
+  (a - 1/2 + it)(a + 1/2 - it)` (the fundamental theorem of calculus for `log|·|`);
+- `∫ P_a = π`, so `(1/2π) ∫ g(t - u) log π du = ((δ' - δ)/2) log π`;
+- `(1/2π)∫ g(t - u) Re ψ(1/4 + iu/2) du = log|Γ(s'/2)/Γ(s/2)|`: **C**-A2 integrated over `a`, with the
+  fundamental theorem of calculus for `log|Γ|`.
 
-Together they cancel the last three terms of (2.4). **N**.
+Together they cancel the last three terms of (2.4), leaving (2.6).
 
 **2.6 Identity (2.6), as an inequality.** `ineq_2_6` in `MertensNote/Results.lean`: (2.6) for finite
 `δ'`, with `-∑_γ w(t - γ) ≤ 0` dropped. It is what 2.3–2.5 produce. **N**.
