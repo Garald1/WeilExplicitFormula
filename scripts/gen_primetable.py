@@ -77,7 +77,7 @@ def lean_bin(r):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--group', type=int, default=400_000, help='max total width per decide')
-    ap.add_argument('--per-file', type=int, default=12, help='groups per chunk file')
+    ap.add_argument('--per-file', type=int, default=5, help='groups per chunk file')
     a = ap.parse_args()
     rows = table()
     os.makedirs(OUT, exist_ok=True)
