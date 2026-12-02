@@ -66,6 +66,11 @@ import MertensNote.Numerics.Swar
 import MertensNote.Numerics.SegSieve
 import MertensNote.Numerics.GTail
 import MertensNote.Numerics.GTData.T70
+import MertensNote.Numerics.SMid
+import MertensNote.Numerics.SMData.SM70
+import MertensNote.Proofs.ConvexitySig
+import MertensNote.Numerics.SigBound
+import MertensNote.Numerics.SigData.SG70
 import MertensNote.PointwiseLow
 
 /-!

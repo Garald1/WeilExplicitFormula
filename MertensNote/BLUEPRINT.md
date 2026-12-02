@@ -489,6 +489,24 @@ the rows with `k_j ≥ 1` are still to be redone with them. The parts:
   `cert_small.json` (`scripts/mgf_ref.py` transcribes the Lean functions in Python). About 22
   minutes of kernel time for `GMData` (at most 5.2 GB) and 7 for `GTData` (4.5 GB).
 
+**Done (2 December): `S` and `σ̃` for the same 71 pairs.**
+- `Numerics/SMid.lean`: `CertM`, as `SBound.Cert` with the segmented sieve, and with the second
+  harmonic of the primes `1000 ≤ p < √N`: there `a_p ≥ 4a_{p²}` (as `I` decreases and `p ≥ 16`), so
+  `max Y_p = a_p - a_{p²}` (`modelY_le_two`), and lower bounds for the `a_{p²}` are subtracted.
+  `Numerics/SMData/`, by `scripts/gen_smid.py`: every `S` is below the certificate's `S*`
+  (by `1.4·10^-5` to `3·10^-4`, relatively). About 24 minutes of kernel time, at most 4.3 GB.
+- `Proofs/ConvexitySig.lean`, `Numerics/SigBound.lean`: `σ̃ = ∑_j √(T_j/2)`; the primes `p < 1000`
+  term by term, the primes `p ≥ 1000` by chord bounds for `g(y) = (log y)² y^{-1/2} I(y)²` (the square
+  of the convex, decreasing `(log y) y^{-1/4} I(y)`) for `j = 1`, and prime by prime for `j = 2`
+  (`SigCert.sound`). `Numerics/SigData/`, by `scripts/gen_sigma.py`: at most `7·10^-13` above the
+  certificate's `σ̃` (relatively), and below it from `N = e^7` on.
+
+With these `S`, `σ̃` and `G` in place of the certificate's model claims (`scripts/stage1_model.py`),
+the note's checker passes on sets 0–5: worst `c` = `0.923917`, `0.847790`, `0.799447`, `0.699626`,
+`0.599882`, `0.499855` against `0.93`, `0.85`, `0.8`, `0.7`, `0.6`, `0.5`. It needs the tail bound
+`cosh V - P_k(V) ≤ (V^{2k+2}/(2k+2)!)/(1 - V²/((2k+3)(2k+4)))` for the 12 rows with `V < 2k + 2`
+(with `cosh V` instead, sets 0–5 fail).
+
 ## 5. Order of work
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
@@ -514,9 +532,8 @@ the rows with `k_j ≥ 1` are still to be redone with them. The parts:
   4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5 (done), Lemma 4.1 (done), Lemma 4.2 (done),
      Prop. 4.3 (done).
   5. The numerics and the assembly (§4): `pointwise_low` (2 December); `G(λ)` for sets 0–5 of the
-     small certificate (2 December). Next for Theorem 1.1 up to `e^{504}` (sets 0–5): `S` for the 71
-     pairs (with the second harmonic of the primes `1000 ≤ p < √N`), `σ̃`, the other model
-     quantities, and the check of `G` on the intervals, with `𝔐_j` and `𝔈_j` for `k_j ≥ 1`.
+     small certificate (2 December); `S` and `σ̃` for them (2 December). Next for Theorem 1.1 up to
+     `e^{504}` (sets 0–5): the check of `G` on the intervals, with `𝔐_j` and `𝔈_j` for `k_j ≥ 1`.
 - **Laptop (later):** Task 8. `ZetaZeroLocations.v1` is no longer needed here (2.10).
 
 ## 6. Decisions for Harald
