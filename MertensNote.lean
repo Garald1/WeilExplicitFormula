@@ -85,6 +85,9 @@ import MertensNote.Numerics.GBoundL
 import MertensNote.Numerics.GSoundL
 import MertensNote.Numerics.GSoundLK
 import MertensNote.Numerics.GIntervalL
+import MertensNote.Proofs.ConvexityLog
+import MertensNote.Numerics.SRS
+import MertensNote.Numerics.SRSData.S14
 
 /-!
 # The Mertens note: statements

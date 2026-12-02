@@ -569,6 +569,23 @@ here).
 The worst `c` of the Lean bounds is below `c_k` on every decade, by `2.2·10^-4` to `6.9·10^-4`
 (`scripts/gen_dec.py` prints them).
 
+**Done (2 December): `S` for the pairs of sets 7–14 with `log N ≥ 21` (89 pairs).**
+`Numerics/SRS.lean`: `X(θ) ≤ ∑_{n<N} a_n` for every `θ` (`modelX_le_sum`: the `a_{p^j}` are `≥ 0`), and,
+by Lemma 3.4 (iii) at a point `Y ∈ (1, 2)` (where `ψ(Y) = 0`), `∑_{n<N} a_n ≤ c₀ (√Y I(Y) + ∫_Y^N f)`,
+`f(y) = y^{-1/2} I(y)`, `c₀ = 1.03883` (`sum_coeffA_le`): the bound of the proof of Lemma 4.2, with the
+integral bounded by chords of `s ↦ I(e^s)`, which is convex for `s ≤ log N`
+(`Proofs/ConvexityLog.lean`, `convexOn_weightI_exp`), between nodes `log Y = s₀ < ⋯ < s_m = log N`
+(`I(N) = 0`): `∫_{e^a}^{e^b} f ≤ c_a (4D - 2E_a) + c_b (2E_b - 4D)`, `E_t = e^{t/2}`,
+`D = (E_b - E_a)/(b - a)` (`integral_fI_le_chord`). The certificates (`SRS.Cert`, checked one segment of
+at most 80 nodes at a time) are in `Numerics/SRSData/`, written by `scripts/gen_srs.py`: 11403 nodes,
+steps `0.01 s` (and `4` below `log N - 40`); about 7 minutes to build, 4.3 GB of memory for set 7 (most
+of it the imports). These `S` exceed the same bound computed in floating point (with `Y = 2`) by at most
+`3.3·10^-5` (relatively), and the certificate's `S*` by `1.1·10^-2` (`log N = 21.5`) down to `9·10^-6`
+(`log N = 188`). The note's checker with them, and with `σ̃` and the factor of the primes `p ≥ 1000` in
+`G(λ)` computed from Rosser–Schoenfeld above `999` instead of from a table of primes, gives the same worst
+`c` on sets 7–14 as with the certificate's values, except set 7: `0.499871` instead of `0.499823`. For the four pairs of set 7 with `log N < 21` and the seven of set 6 this
+bound is too weak, and they need the prime-by-prime bounds of `SBound`/`SMid`.
+
 ## 5. Order of work
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
