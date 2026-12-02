@@ -42,6 +42,14 @@ import MertensNote.Numerics.IntervalCExp
 import MertensNote.Numerics.EM2
 import MertensNote.Numerics.ZetaBox
 import MertensNote.Proofs.Lemma25
+import MertensNote.Proofs.ISeries
+import MertensNote.Proofs.Convexity
+import MertensNote.Proofs.TrigMax
+import MertensNote.Numerics.Fixed
+import MertensNote.Numerics.IEval
+import MertensNote.Numerics.Sieve
+import MertensNote.Numerics.SBound
+import MertensNote.Numerics.SPairs
 
 /-!
 # The Mertens note: statements

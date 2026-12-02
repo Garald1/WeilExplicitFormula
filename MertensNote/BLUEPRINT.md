@@ -382,6 +382,38 @@ replaces the computation-justified node proposed earlier. In order:
    beyond.
 4. **The rest**, from the certificate files: elementary, given exp and log at large arguments.
 
+**Done (2 December): `S*` for the certificate without averaging, below `10^1260`.** For the 27
+pairs `(N, δ)` of its sets 0–3 (`N = e^{k/4}`, `2.75 ≤ log N ≤ 12.25`, `δ` as in the certificate),
+`MertensNote/Numerics/SPairs.lean` proves `∀ θ, modelX N δ θ ≤ S` (`sBounds`). Each `S` is below
+the certificate's `S*` (by `1.4·10^-5` to `4.2·10^-4`, relatively), so the certificate's check of
+`G` holds with them. Each is a certificate checked by the kernel (`decide +kernel`; standard
+axioms only), about 8 minutes for all 27 on one core, at most 5.3 GB of memory. The parts:
+- `Proofs/ISeries.lean`: the series (2.3) for `I(y)`, with explicit tails.
+- `Numerics/Fixed.lean`, `Numerics/IEval.lean`: 64-bit fixed point on `Nat` (the kernel multiplies
+  and divides those with GMP; no `ℚ` normalisation), `e^{-t}` by Taylor with the remainder of
+  `Real.exp_bound`, and enclosures of `I(y)` from (2.3).
+- `Proofs/Convexity.lean`: `I` is convex on `[A, B]` for `1 < A ≤ B < N` (the integrand
+  `y^{-a} - y^a N^{-2a}` is convex in `y ≤ N` for every `a > 0`); `(log y) y^{-1/2}` is convex and
+  decreasing for `log y ≥ 8/3`, and `I` decreases (Lemma 3.4 (ii)), so their product `f` is convex;
+  chord bounds on a bin need only the number and the sum of its primes.
+- `Proofs/TrigMax.lean`: bounds for `max_θ -∑ b_j cos jθ`: one harmonic; two harmonics exactly
+  (`b_1 - b_2` if `b_1 ≥ 4b_2`, else `b_2 + b_1²/8b_2`), the others by `∑ |b_j|`; and the node
+  bound: the maximum over the `2·257` nodes `2 arctan(i/256)` and `π` minus them, plus
+  `∑ |b_j| ((j/q)²/2 + (j/q)³/4)` (at a maximizer the derivative vanishes). The cosines at these
+  nodes are rational, `T_j((q² - i²)/(q² + i²))`, computed on integers.
+- `Numerics/Sieve.lean`: the primes below `M` as the bits of one number, proved correct, and the
+  number and sum of the primes of a range. Up to `2.1·10^5` one segment suffices.
+- `Numerics/SBound.lean`: the checker and its soundness (`Cert.sound`). The primes `p < 1000` one
+  at a time, with the method chosen by the certificate; the primes `1000 ≤ p < N`, which have one
+  harmonic, in bins of ratio about `1.02`, by the chord bound. Logarithms and `y^{-1/2}` are not
+  computed in Lean but checked (`y e^{-ℓ_lo} ≥ 1 ≥ y e^{-ℓ_hi}`, and by squaring).
+- `Numerics/SData/`: the certificates, written by `scripts/gen_sbound.py` from the note's
+  `cert_pw.json`; `scripts/sbound_ref.py` transcribes the Lean functions in Python, only to fill in
+  the numbers. The checks are split into chunks to keep each kernel call small.
+
+Still to do for `pointwise_low` (`Statement.lean`): enclosures of `κ`, `J_{1/2}`, `J_1` and
+`log cosh` for the 27 pairs, then `G` on the 229 intervals and the assembly from `lemma_4_4_of`.
+
 ## 5. Order of work
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).

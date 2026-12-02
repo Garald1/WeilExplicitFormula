@@ -51,4 +51,15 @@ def theorem_1_1_tail : Prop :=
     |mertens x| ≤ Real.sqrt x / 5 *
       Real.exp (Real.log (27 / 4) / 4 * (Real.log x / (Real.log (Real.log x) - Real.log 24)))
 
+/-- **Table 2, last column, up to `10^1260`** (§4.2 of the note, "Without averaging"). Under RH,
+(1.4) holds with `c = 0.95` for `10^16 ≤ x ≤ 10^1260`, with `c = 0.85` for `10^93 ≤ x ≤ 10^1260` and
+with `c = 0.8` for `10^188 ≤ x ≤ 10^1260`. The note proves this column, without the averaging over
+`t` of §3, up to `exp(10^40)` by a certificate and beyond by Proposition 4.3; below `10^1260` every
+bandwidth of its certificate is at most `e^{12.25}`, so that only the primes below `2.1·10^5` occur. -/
+def pointwise_low : Prop :=
+  RiemannHypothesis →
+    (∀ x : ℝ, 10 ^ 16 ≤ x → x ≤ 10 ^ 1260 → |mertens x| ≤ bound 0.95 x) ∧
+    (∀ x : ℝ, 10 ^ 93 ≤ x → x ≤ 10 ^ 1260 → |mertens x| ≤ bound 0.85 x) ∧
+    (∀ x : ℝ, 10 ^ 188 ≤ x → x ≤ 10 ^ 1260 → |mertens x| ≤ bound 0.8 x)
+
 end MertensNote
