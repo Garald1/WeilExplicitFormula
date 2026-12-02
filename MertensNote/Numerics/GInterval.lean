@@ -605,7 +605,7 @@ theorem pieceSum_le (h : iv.check s = true) (hs : s.ok = true) (hK : ∀ pc ∈ 
     obtain ⟨-, hok⟩ := PSet.piece_ok hs hjJ
     have hδj := PSet.piece_δ hs hjJ
     set pc := s.ps.getD j default with hpc
-    have key := Piece.term_le hok (hK pc (PSet.getD_mem hjJ)) hT hA2 hbj hI0 (X := X)
+    have key := Piece.term_le hok (hK pc (PSet.getD_mem hjJ)) hT hA2 hlT hbj hI0 (X := X)
       (by rw [hδj]; exact hIX)
     rw [hδj] at key
     have hfj : f j = Real.exp (constC pc.pr.N (fx P s.dn) (fx P pc.b)) * I *
@@ -620,7 +620,7 @@ theorem pieceSum_le (h : iv.check s = true) (hs : s.ok = true) (hK : ∀ pc ∈ 
       rw [ite_eq_left_of_eq_true _ _ (eq_true hbj), hIeq]
       rfl
     have htE : iv.tE s pc = if pc.k = 0 then 0 else
-        mulHi P (iv.A2 s) (expHi (pc.omArg + pc.lE)) := rfl
+        mulHi P (iv.A2 s - expLo (2 * ((pc.b : ℤ) - iv.lTH))) (expHi (pc.omArg + pc.lE)) := rfl
     rw [hfj, htE]
     exact key
   -- `j < m`

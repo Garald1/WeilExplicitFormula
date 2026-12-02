@@ -12,7 +12,7 @@ import MertensNote.Proofs.RhoBounds
 For a piece that passes `Piece.ok`: `ϱ ≤ rhoH` (`rho_le`, with the tail bound for
 `cosh V - P_k(V)` of `RhoBounds.lean` when `V²/((2k+3)(2k+4)) < 1`), `𝔐_j ≤ e^{Sm}` (`frakM_le`, from
 bounds for `G(±1)` and `G(±λ_j)`), `𝔈_j ≤ e^{lE}` (`frakE_le`, from a bound for `σ̃_j`), and
-`ω_j = w(e^{b_j}) A_j(e^{b_j}) ≤ Ā² e^{omArg}` (`omega_le`).
+`ω_j = w(e^{b_j}) A_j(e^{b_j}) ≤ (Ā² - e^{2b_j}/T̄²) e^{omArg}` (`omega_le`).
 -/
 
 namespace MertensNote.GBound
@@ -400,10 +400,13 @@ theorem C_le_cArg (h : pc.ok = true) : constC pc.pr.N pc.pr.δ (fx P pc.b) ≤ f
   have h2 : fz pc.chi = fz pc.cArg + fx P pc.Sm := by unfold chi; rw [fz_add, fz_natCast]
   linarith
 
-/-- **`ω_j ≤ Ā² e^{omArg}`**: `w(e^b) A(e^b) ≤ (Ā²/e^b) e^{C + κb}`. -/
-theorem omega_le (h : pc.ok = true) {A T : ℝ} (hT : 0 < T) {A2 : ℕ} (hA2 : A ^ 2 ≤ fx P A2) :
+/-- **`ω_j ≤ (Ā² - e^{2b}/T̄²) e^{omArg}`**: `w(e^b) A(e^b) = (Ā² - e^{2b}/T̄²) e^{C + κb - b}`, with
+`e^{2b}/T̄² ≥ e^{2(b - lTH)}` for `log T̄ ≤ lTH`. -/
+theorem omega_le (h : pc.ok = true) {A T : ℝ} (hT : 0 < T) {A2 : ℕ} (hA2 : A ^ 2 ≤ fx P A2)
+    {lTH : ℤ} (hlT : Real.log T ≤ fz lTH) :
     (A ^ 2 - Real.exp (fx P pc.b) ^ 2 / T ^ 2) / Real.exp (fx P pc.b) *
-      ampA pc.pr.N pc.pr.δ (Real.exp (fx P pc.b)) ≤ fx P A2 * Real.exp (fz pc.omArg) := by
+      ampA pc.pr.N pc.pr.δ (Real.exp (fx P pc.b)) ≤
+      fx P (A2 - expLo (2 * ((pc.b : ℤ) - lTH))) * Real.exp (fz pc.omArg) := by
   have hκ := kappa_mem h
   set b := fx P pc.b
   have heb := Real.exp_pos b
@@ -418,10 +421,20 @@ theorem omega_le (h : pc.ok = true) {A T : ℝ} (hT : 0 < T) {A2 : ℕ} (hA2 : A
     ring_nf
   set κ := kappa pc.pr.N pc.pr.δ
   have hamp0 : 0 ≤ ampA pc.pr.N pc.pr.δ (Real.exp b) := by rw [hamp]; exact (Real.exp_pos _).le
-  have hw : (A ^ 2 - Real.exp b ^ 2 / T ^ 2) / Real.exp b ≤ A ^ 2 / Real.exp b := by
-    apply div_le_div_of_nonneg_right _ heb.le
-    have : 0 ≤ Real.exp b ^ 2 / T ^ 2 := by positivity
-    linarith
+  -- `e^{2b}/T² ≥ e^{2(b - lTH)}`
+  have hsub : fx P (expLo (2 * ((pc.b : ℤ) - lTH))) ≤ Real.exp b ^ 2 / T ^ 2 := by
+    refine (expLo_spec _).trans ?_
+    have hz : fz (2 * ((pc.b : ℤ) - lTH)) = 2 * (b - fz lTH) := by
+      have h1 : fz (2 * ((pc.b : ℤ) - lTH)) = 2 * fz ((pc.b : ℤ) - lTH) := by unfold fz; push_cast; ring
+      rw [h1, fz_sub, fz_natCast]
+    have hT2 : Real.exp b ^ 2 / T ^ 2 = Real.exp (2 * (b - Real.log T)) := by
+      rw [show 2 * (b - Real.log T) = b + b - (Real.log T + Real.log T) by ring, Real.exp_sub,
+        Real.exp_add, Real.exp_add, Real.exp_log hT]
+      ring
+    rw [hz, hT2]
+    exact Real.exp_le_exp.mpr (by linarith)
+  have hw : A ^ 2 - Real.exp b ^ 2 / T ^ 2 ≤ fx P (A2 - expLo (2 * ((pc.b : ℤ) - lTH))) :=
+    le_trans (by linarith) (le_fx_sub _ _)
   have hC := C_le_cArg h
   have hkb : κ * b ≤ fx P (mulHi P pc.kh pc.b) :=
     le_mulHi hκ.2.2.le (fx_nonneg _ _) hκ.2.1 le_rfl
@@ -430,12 +443,10 @@ theorem omega_le (h : pc.ok = true) {A T : ℝ} (hT : 0 < T) {A2 : ℕ} (hA2 : A
     rw [fz_sub, fz_add, fz_natCast, fz_natCast]
     linarith
   calc (A ^ 2 - Real.exp b ^ 2 / T ^ 2) / Real.exp b * ampA pc.pr.N pc.pr.δ (Real.exp b)
-      ≤ A ^ 2 / Real.exp b * ampA pc.pr.N pc.pr.δ (Real.exp b) :=
-        mul_le_mul_of_nonneg_right hw hamp0
-    _ = A ^ 2 * Real.exp (constC pc.pr.N pc.pr.δ b + κ * b - b) := by
+      = (A ^ 2 - Real.exp b ^ 2 / T ^ 2) * Real.exp (constC pc.pr.N pc.pr.δ b + κ * b - b) := by
         rw [hamp, Real.exp_sub]; ring
-    _ ≤ fx P A2 * Real.exp (fz pc.omArg) :=
-        mul_le_mul hA2 (Real.exp_le_exp.mpr hom) (Real.exp_pos _).le (fx_nonneg _ _)
+    _ ≤ fx P (A2 - expLo (2 * ((pc.b : ℤ) - lTH))) * Real.exp (fz pc.omArg) :=
+        mul_le_mul hw (Real.exp_le_exp.mpr hom) (Real.exp_pos _).le (fx_nonneg _ _)
 
 lemma frakM_nonneg (N δ : ℝ) (k : ℕ) (S c lam : ℝ) : 0 ≤ frakM N δ k S c lam := by
   unfold frakM
@@ -469,7 +480,8 @@ lemma frakE_nonneg {N : ℝ} (hN : 0 ≤ N) (k : ℕ) (S σt c lam : ℝ) : 0 �
 /-- **The term of a piece** in `Σ`: for `e^{b} < ĀT̄` and the integral `I` of the piece, with
 `e^{C + Sm} I ≤ X`: `e^C I 𝔐 + ω 𝔈 ≤ X + tE`, and it is nonnegative. -/
 theorem term_le (h : pc.ok = true) (hG : pc.ModelOK) {A T : ℝ} (hT : 0 < T)
-    {A2 : ℕ} (hA2 : A ^ 2 ≤ fx P A2) (hb : Real.exp (fx P pc.b) < A * T) {I : ℝ} (hI0 : 0 ≤ I)
+    {A2 : ℕ} (hA2 : A ^ 2 ≤ fx P A2) {lTH : ℤ} (hlT : Real.log T ≤ fz lTH)
+    (hb : Real.exp (fx P pc.b) < A * T) {I : ℝ} (hI0 : 0 ≤ I)
     {X : ℝ} (hI : Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.Sm) * I ≤ X) :
     let σt := if pc.k = 0 then max (modelSigma pc.pr.N pc.pr.δ) 1 else fx P pc.sg
     let lam := if pc.k = 0 then 1 else fx P pc.lamn
@@ -478,7 +490,8 @@ theorem term_le (h : pc.ok = true) (hG : pc.ModelOK) {A T : ℝ} (hT : 0 < T)
         (A ^ 2 - Real.exp (fx P pc.b) ^ 2 / T ^ 2) / Real.exp (fx P pc.b) *
           ampA pc.pr.N pc.pr.δ (Real.exp (fx P pc.b)) *
           frakE pc.pr.N pc.k (fx P pc.S) σt (fx P pc.cn) lam
-    0 ≤ t ∧ t ≤ X + fx P (if pc.k = 0 then 0 else mulHi P A2 (expHi (pc.omArg + pc.lE))) := by
+    0 ≤ t ∧ t ≤ X + fx P (if pc.k = 0 then 0 else
+      mulHi P (A2 - expLo (2 * ((pc.b : ℤ) - lTH))) (expHi (pc.omArg + pc.lE))) := by
   intro σt lam t
   have hN := Pair.one_lt_N (ok_spec h).1
   have heb := Real.exp_pos (fx P pc.b)
@@ -512,7 +525,8 @@ theorem term_le (h : pc.ok = true) (hG : pc.ModelOK) {A T : ℝ} (hT : 0 < T)
   have h2 : (A ^ 2 - Real.exp (fx P pc.b) ^ 2 / T ^ 2) / Real.exp (fx P pc.b) *
       ampA pc.pr.N pc.pr.δ (Real.exp (fx P pc.b)) *
       frakE pc.pr.N pc.k (fx P pc.S) σt (fx P pc.cn) lam ≤
-      fx P (if pc.k = 0 then 0 else mulHi P A2 (expHi (pc.omArg + pc.lE))) := by
+      fx P (if pc.k = 0 then 0 else
+        mulHi P (A2 - expLo (2 * ((pc.b : ℤ) - lTH))) (expHi (pc.omArg + pc.lE))) := by
     by_cases hk : pc.k = 0
     · have hE : frakE pc.pr.N pc.k (fx P pc.S) σt (fx P pc.cn) lam = 0 := by
         unfold frakE; exact ite_eq_left hk
@@ -525,12 +539,13 @@ theorem term_le (h : pc.ok = true) (hG : pc.ModelOK) {A T : ℝ} (hT : 0 < T)
       have hexp : Real.exp (fz (pc.omArg + pc.lE)) ≤ fx P (expHi (pc.omArg + pc.lE)) :=
         expHi_spec hom
       rw [fz_add, Real.exp_add] at hexp
-      have hw := omega_le h hT hA2
+      have hw := omega_le h hT hA2 hlT
       rw [ite_eq_right hk]
-      calc _ ≤ fx P A2 * Real.exp (fz pc.omArg) * Real.exp (fz pc.lE) :=
+      set W := fx P (A2 - expLo (2 * ((pc.b : ℤ) - lTH)))
+      calc _ ≤ W * Real.exp (fz pc.omArg) * Real.exp (fz pc.lE) :=
             mul_le_mul hw hE hE0 (mul_nonneg (fx_nonneg _ _) (Real.exp_pos _).le)
-        _ = fx P A2 * (Real.exp (fz pc.omArg) * Real.exp (fz pc.lE)) := by ring
-        _ ≤ fx P A2 * fx P (expHi (pc.omArg + pc.lE)) :=
+        _ = W * (Real.exp (fz pc.omArg) * Real.exp (fz pc.lE)) := by ring
+        _ ≤ W * fx P (expHi (pc.omArg + pc.lE)) :=
             mul_le_mul_of_nonneg_left hexp (fx_nonneg _ _)
         _ ≤ _ := le_mulHi (fx_nonneg _ _) (fx_nonneg _ _) le_rfl le_rfl
   refine ⟨?_, ?_⟩

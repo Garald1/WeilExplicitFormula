@@ -359,7 +359,7 @@ class Iv:
     def tE(self, pc):
         if pc.kj == 0:
             return 0
-        return mulHi(self.A2, expHi(pc.omArg + pc.lE))
+        return mulHi(natsub(self.A2, expLo(2 * (pc.b - self.lTH))), expHi(pc.omArg + pc.lE))
 
     def sig(self):
         t, tkArg = self.top()

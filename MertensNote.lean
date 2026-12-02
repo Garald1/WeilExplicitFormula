@@ -77,6 +77,9 @@ import MertensNote.Numerics.GSoundK
 import MertensNote.Numerics.GModelK
 import MertensNote.Numerics.AvData.Chains
 import MertensNote.AveragedLow
+import MertensNote.Numerics.DecData.Chains
+import MertensNote.DecadesStatement
+import MertensNote.Decades
 
 /-!
 # The Mertens note: statements

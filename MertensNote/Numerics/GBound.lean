@@ -360,8 +360,9 @@ def sumBelow (f : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | n + 1 => sumBelow f n + f n
 
-/-- The term `ω_j 𝔈_j ≤ Ā² e^{omArg + lE}` of a piece `j ≤ m`. -/
-def tE (pc : Piece) : ℕ := if pc.k = 0 then 0 else mulHi P (iv.A2 s) (expHi (pc.omArg + pc.lE))
+/-- The term `ω_j 𝔈_j ≤ (Ā² - e^{2b_j}/T̄²) e^{omArg + lE}` of a piece `j ≤ m`, with `log T̄ ≤ lTH`. -/
+def tE (pc : Piece) : ℕ := if pc.k = 0 then 0 else
+  mulHi P (iv.A2 s - expLo (2 * ((pc.b : ℤ) - iv.lTH))) (expHi (pc.omArg + pc.lE))
 
 /-- `Σ ≤ sig`. -/
 def sig : ℕ := sumBelow (fun j ↦ iv.tNon s (s.ps.getD j default) + iv.tE s (s.ps.getD j default))

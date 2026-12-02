@@ -336,6 +336,9 @@ from (4.2) by monotonicity in `L`: `η` decreases (in place of the note's logari
 - `10^12 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 822 intervals of the small certificate (§4). Up to
   `10^219` (its sets 0–5, 52 intervals): **L** (`theorem_1_1_low_of` in `MertensNote/AveragedLow.lean`,
   2 December), from E2 and E3; sets 6–14 remain.
+- Sharper constants decade by decade up to `10^50` (not in the note's statement; at Harald's suggestion,
+  2 December): `theorem_1_1_decades` in `MertensNote/DecadesStatement.lean`, **L**
+  (`theorem_1_1_decades_of` in `MertensNote/Decades.lean`), from E2 and E3 (§4).
 - `log x ≥ 10^40`: Prop. 4.3; (1.4) with `c = 0.5` follows from it, since
   `(β/2) log log x ≤ (log log x - log 24)/2` once `log log x ≥ 71`: **L**
   (`bound_half_of_proposition_4_3`; with `bound_mono`, this gives all six clauses of (1.4) for
@@ -539,6 +542,33 @@ The worst `c` of the Lean bounds are `0.923926`, `0.847898`, `0.799450`, `0.6996
 `0.499856`, against `0.93`, `0.85`, `0.8`, `0.7`, `0.6`, `0.5` (the note's checker, with the same
 model values: `0.923917`, `0.847790`, `0.799447`, `0.699626`, `0.599882`, `0.499855`).
 
+**Done (2 December): (1.4) decade by decade up to `10^50` (`theorem_1_1_decades`).** On each decade
+`10^k ≤ x ≤ 10^(k+1)`, `12 ≤ k ≤ 49`, (1.4) holds with a constant `c_k` (`decadeConstants`): `0.922`,
+`0.896`, `0.877`, `0.858`, `0.842`, … , `0.735` for `k = 24` (where `theorem_1_1` has `0.8`), … , `0.610`
+for `k = 40`, … , `0.567` for `k = 49`. These are close to the pointwise values `c(x)` of Table 1 of the note
+at `x = 10^k` (for example `c(10^25) = 0.7239`, `c(10^40) = 0.6089` there; `c_25 = 0.725`, `c_40 = 0.610`
+here).
+- The certificate `Numerics/DecData/cert_dec.json`: one parameter set per decade, made with the note's code
+  (the table rows of `tables.Table(δ_i)`, `δ_i = 0.075 · 1.12^{-i}`, `i` chosen per decade to minimize the
+  largest `c` on it; a greedy grid with target `c_k = ⌈1000(c + 0.0004)⌉/1000`, with `T ≥ e^{10}`
+  imposed), in the format of `cert_small.json`; the note's checker `check_cert.py` passes on it. 38 sets,
+  221 intervals, 109 pairs `(N, δ)` with `log N ≤ 10`.
+- The model bounds: 44 of the pairs are pairs of sets 0–5; the other 65 continue `SMData/` and `SigData/`
+  (`SM71`–`SM135`, `SG71`–`SG135`), and 73 new certificates for `G(λ)` continue `GMData/` and `GTData/`
+  (`G71`–`G143`, `T71`–`T143`: the new pairs, and the old pairs whose `λ`s differ), written by
+  `scripts/gen_dec_model.py`.
+- `Numerics/DecData/`: the sets and intervals (`scripts/gen_dec.py`); for each decade, a chain made of its
+  intervals and those of the next decade (whose constant is smaller). At two intervals of decade 15 the
+  parameter `l` is moved by `10^-5`: there `log(ĀT̄)` is too close to an end `b_j` of a piece for the check
+  to tell which piece reaches it.
+- One change to the checker was needed: in `ω_j 𝔈_j`, the factor `Ā² - e^{2b_j}/T̄²` is now bounded
+  with the subtraction (`e^{2b_j}/T̄² ≥ e^{2(b_j - log T̄)}`, `Piece.omega_le`) instead of by `Ā²`; for a
+  piece starting just below `ĀT̄` the factor is small (at decade 12, `e^{-3.6}`), and without it decades
+  12 and 13 fail (by `0.005` in `c`).
+
+The worst `c` of the Lean bounds is below `c_k` on every decade, by `2.2·10^-4` to `6.9·10^-4`
+(`scripts/gen_dec.py` prints them).
+
 ## 5. Order of work
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
@@ -565,8 +595,11 @@ model values: `0.923917`, `0.847790`, `0.799447`, `0.699626`, `0.599882`, `0.499
      Prop. 4.3 (done).
   5. The numerics and the assembly (§4): `pointwise_low` (2 December); `G(λ)` for sets 0–5 of the
      small certificate (2 December); `S` and `σ̃` for them (2 December); Theorem 1.1 up to `10^219`
-     (`theorem_1_1_low`, 2 December). Next: sets 6–14 (up to `log x = 10^40`), then the assembly
-     with Proposition 4.3.
+     (`theorem_1_1_low`, 2 December); (1.4) decade by decade up to `10^50` (`theorem_1_1_decades`,
+     2 December). Next: sets 6–14 (up to `log x = 10^40`), then the assembly with Proposition 4.3. For
+     sets 6–14, precise values of `G(λ)` are needed only for the primes `p < 1000` with
+     `|λ| max |Y_p| ≤ 20`; with the bound `e^{λ max Y_p}` for the others, the note's checker gives the same
+     worst `c` there to six digits (checked on 2 December).
 - **Laptop (later):** Task 8. `ZetaZeroLocations.v1` is no longer needed here (2.10).
 
 ## 6. Decisions for Harald
