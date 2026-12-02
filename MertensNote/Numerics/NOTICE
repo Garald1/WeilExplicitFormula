@@ -1,0 +1,15 @@
+Four files in this directory are copied from other projects, each under its own licence:
+
+* Rigor.lean, IntervalExp.lean, IntervalCExp.lean: from teal-sea/zeta-lab,
+  commit b09fa4dd2f2182cf14b248e7ffc64ff03df2c534, lean/ZetaLean/,
+  MIT License, Copyright (c) 2026 Thomas Lince (LICENSE-zeta-lab).
+
+* EM2.lean: from antoine-olivier/rh-up-to-15-lean,
+  commit dec8fa913b6c972c2d16f4d23f54d2174cef7718, ZetaZeros/EM2.lean,
+  Apache License 2.0 (LICENSE-rh-up-to-15-lean).
+
+All four were taken from Garald1/zeta-zero-locations, branch ieantn-pin
+(commit 607b2f2dfc1c836d9a0c2513eb9b3a16a63d90c2), which carries them at IEANTN's Lean and
+Mathlib versions. See PORTING.md for what was changed.
+
+ZetaBox.lean is new.

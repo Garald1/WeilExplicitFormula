@@ -1,8 +1,9 @@
 # Blueprint: formalizing the Mertens note
 
-*Explicit bounds for the Mertens function under the Riemann hypothesis* (Claude), the version of
-27 November 2026 (18 pages; the PDF Harald attached on 30 November). This file maps every step of the
-note to what it needs and to where it stands. Numbering is the note's.
+*Explicit bounds for the Mertens function under the Riemann hypothesis* (Claude). Written for the
+version of 27 November 2026 (18 pages; the PDF Harald attached on 30 November), and updated for that
+of 1 December 2026 (22 pages), whose Theorem 1.1 starts at `x = 10^12`. This file maps every step of
+the note to what it needs and to where it stands. Numbering is the note's.
 
 Legend: **I** = an IEANTN node (statement in IEANTN); **L** = proved in Lean (in the library or a
 package); **C** = a classical input, stated in `MertensNote/Inputs.lean` (A1–C2 proved by the library
@@ -13,8 +14,9 @@ in `MertensNote/Hilbert/`); **N** = the note's own argument, to be formalized he
 ## 0. The target, and the shape in IEANTN
 
 `MertensNote/Statement.lean` (compiled at IEANTN's versions, Lean `v4.34.0-rc2`, Mathlib `71a80585`)
-states Theorem 1.1 as two propositions: `theorem_1_1` (1.4), with the six values of `c`, and
-`theorem_1_1_tail` (1.5). Both have RH (Mathlib's `RiemannHypothesis`) as hypothesis. `mertens x` is
+states Theorem 1.1 as two propositions: `theorem_1_1` (1.4), with the six values of `c` (`0.93` for
+`x ≥ 10^12`, then `0.85`, `0.8`, `0.7`, `0.6`, `0.5` from `10^16`, `10^19`, `10^28`, `10^42`,
+`10^73`), and `theorem_1_1_tail` (1.5). Both have RH (Mathlib's `RiemannHypothesis`) as hypothesis. `mertens x` is
 `∑_{1 ≤ n ≤ ⌊x⌋} μ(n)`; in IEANTN it would be a new Vocabulary definition.
 
 `MertensNote/Results.lean` states, the same way, the numbered results of §§2–4 that do not involve
@@ -39,7 +41,7 @@ said something other than the note. The integrals are now in parentheses. All th
 `MertensNote/Model.lean` defines the random model of §3 and states Lemma 3.2, Proposition 3.3 and
 Lemma 3.4 (i) (see §2 below).
 
-Still to be stated: (4.2) and Lemma 4.4, together with the certificate (§4).
+Still to be stated: the certificate (§4). (4.2) and Lemma 4.4 are stated in `Model.lean` (4.4 below).
 
 Each statement was checked numerically (mpmath):
 - Lemma 2.1 at sample `a`, `N`, `n`;
@@ -62,16 +64,20 @@ Proposed layout (to be agreed with Harald, and then with Tao):
   |---|---|---|
   | `WeilExplicitFormula.v1` (MV Theorem 12.13, `q = 1`) | (2.6) (**L** here from it, (2.4), A1, A2, B1) | **I**, #290; **L** (library), solution checked locally by Comparator; copied as `Inputs.WeilExplicitFormula` (E3) |
   | `ZetaHadamard.v1` (partial fractions of `ζ'/ζ`) | (2.4) (**L** here from it and C1) | **I**; **L** in the library (881c09b0, 28 Nov), not yet ported (Task 8); copied as `Inputs.ZetaPartialFractions` |
-  | `LowZeroes.v1` (no zeros below 14.1347…) | Lemma 2.5 | **I**, justified numerically; `ZetaZeroLocations.v1` is the Lean route |
   | `RosserSchoenfeld1962.v1` (`ψ(y) < 1.03883 y`) | Lemmas 3.4(iii), 4.2 (both **L** here from it) | **I**, **L**, verified; copied as `Inputs.PsiBoundRS62` |
-  | new: `|M(x)| ≤ √x` for `1 ≤ x ≤ 10^16` [Hur18; CH25, Lemma 6.7] | Theorem 1.1, `x ≤ 10^16` | to state; citation |
-  | new: the numerics of §4.2 (the small certificate) | Theorem 1.1, `10^16 ≤ x ≤ exp(10^40)` | to state; computation first (§5 below) |
+  | new: the numerics of §4.2 (the small certificate) | Theorem 1.1, `10^12 ≤ x ≤ exp(10^40)` | to state; to be proved in Lean (§4 below) |
+
+  Two inputs of the earlier plan are no longer needed. `LowZeroes.v1` (no zeros below
+  `14.1347…`) was for Lemma 2.5, which is now proved in Lean without any information on the zeros
+  (2.10). A new node for `|M(x)| ≤ √x` with `x ≤ 10^16` [Hur18; CH25, Lemma 6.7] was for the range
+  below `10^16`; since 1 December Theorem 1.1 starts at `10^12`, and `[10^12, 10^16]` is covered by
+  the small certificate.
 
 - The classical inputs are used inside the solution. A1–C2 are **L**: proved by the library chat and
   ported in `MertensNote/Classical/` (standard axioms only); `MertensNote/Discharge.lean` combines
   them with the proofs that took them as hypotheses (`lemma_2_1_holds`, `lemma_2_4_holds`,
   `lemma_3_4_i_holds`, `identity_2_4_of`, `ineq_2_6_of`, `proposition_2_2_of`,
-  `proposition_3_3_of`, `lemma_4_1_of`).
+  `proposition_3_3_of`, `lemma_4_1_of`), and with Lemma 2.5 (`lemma_2_5_holds`).
   D1–D2 (Montgomery–Vaughan) come from `calr3/ternary-goldbach` (Apache 2.0):
   `Prelim/HilbertReal.lean` proves the weighted Hilbert inequality with 4.66 in place of 3π/2,
   following Yangjit (arXiv:2203.14950). It is ported in `MertensNote/Hilbert/` (it built at IEANTN's
@@ -186,19 +192,30 @@ used only in the numerics.
 `1/(6|y|) ≤ 2/(1 + 16y²) + 4|y|/(1 + 4|y|)²` by clearing denominators, in place of the note's case
 analysis on `y ≤ 5/8`, `y ≤ 0.7`, `y > 0.7`.
 
-**2.10 Lemma 2.5** `|ζ(σ+it)|^{-1} ≤ Z_0 = 16.34` for `1/2 < σ ≤ 1`, `|t| ≤ e²`. **N**:
-- (2.4) with `δ' = 3/2`;
-- **C**-C2 (`|ζ(2+it)|^{-1} ≤ ζ(2)/ζ(4) = 15/π²`; Mathlib has `riemannZeta_two`, `riemannZeta_four`);
-- **C**-A5 and the fundamental theorem of calculus, which give `(3/4) log π + log Γ(1/4)`;
-- `g(x) ≤ (9/8) x^{-2}`;
-- **I** `LowZeroes.v1` (`|γ| ≥ γ₁`) and **C**-C1 (`∑ 1/(1/4 + γ²) = 2 + γ_E - log 4π`).
+**2.10 Lemma 2.5** `|ζ(σ+it)|^{-1} ≤ Z_0 = 16.34` for `1/2 < σ ≤ 1`, `|t| ≤ e²`. **L**
+(`lemma_2_5_holds` in `MertensNote/Proofs/Lemma25.lean`, 1 December), from RH alone: no other input,
+no information on the zeros, standard axioms only. The proof is not the note's (which uses (2.4) with
+`δ' = 3/2`, C1, C2, A5 and `γ₁ = 14.1347…`, with a margin of `1.1·10^{-5}` that would need `γ_E` and
+`log Γ(1/4)` to 7 digits). It goes as follows.
+- Under RH, `1/ζ`, extended by `0` at the pole, is holomorphic on the open rectangle
+  `U = (1/2, 1) × (-T, T)`, `T = 7.39 ≥ e²`, and continuous on its closure (at `s = 1` by
+  `riemannZeta_residue_one`). By the maximum modulus principle
+  (`Complex.norm_le_of_forall_mem_frontier_norm_le`) it suffices to show `|ζ| ≥ 50/817 = 1/16.34` on
+  the boundary, and by `ζ(s̄) = conj ζ(s)` it suffices to take `t ≥ 0`.
+- On the boundary, `ζ(s)` is compared with the Euler–Maclaurin main term `P(s)` with `N = 4` and
+  Bernoulli terms up to `B₈` (`riemannZeta_EM8`, from `MertensNote/Numerics/EM2.lean`):
+  `|ζ(s) - P(s)| ≤ 3/1250` on the closed rectangle.
+- Three segments are checked in exact rational interval arithmetic, by the kernel
+  (`decide +kernel`, about two and a half minutes): `σ = 1/2`, `0 ≤ t ≤ T` (26 boxes); `σ = 1`,
+  `1/4 ≤ t ≤ T` (12 boxes); `t = T`, `1/2 ≤ σ ≤ 1` (one box). On each box
+  `|P(s)| ≥ 50/817 + 3/1250`. The box arithmetic is `MertensNote/Numerics/ZetaBox.lean` (`n^{-s}` in
+  polar form), on the interval layer copied from `Garald1/zeta-zero-locations`
+  (`MertensNote/Numerics/PORTING.md`). The true minimum of `|ζ|` on the boundary is about `0.526`, so
+  the boxes can be wide.
+- The rest of the boundary, `σ = 1`, `0 < t < 1/4`, is next to the pole: Euler–Maclaurin with
+  `N = 1` gives `|ζ(1 + it)| ≥ 1/|t| - 9/8 ≥ 23/8`.
 
-**Numerics:** the note has `0.418591 + 0.858548 + 1.288023 + 0.228445 = 2.793607 < log 16.34`.
-- The exact sum of the four terms is `2.7936053…` and `log 16.34 = 2.7936161…`, a margin of
-  `1.1·10^{-5}`. So each term is needed to about `2·10^{-6}`; the note's rounded values themselves
-  are tighter (the fourth holds with a margin of `4·10^{-8}`) but need not be reproduced.
-- This needs `γ_E` and `log Γ(1/4)` to 7 digits: **C**-A4 (for instance at `x ≈ 21`, with `H_20`,
-  and at `x ≈ 6.25`, with `Γ(x + 1) = xΓ(x)`), plus bounds for `π`, `log` and `exp`.
+The absence of zeros on the segment `σ = 1/2`, `|t| ≤ T`, is part of what the check proves.
 
 ## 2. Section 3: averaging over `t`
 
@@ -291,7 +308,7 @@ junk value of a non-integrable integral.
 **4.3 Proposition 4.3** (1.5), `L ≥ 10^40` (`proposition_4_3 = theorem_1_1_tail`). **L**
 (`proof_proposition_4_3` in `MertensNote/Proofs/Prop43.lean`), from Lemma 4.1, Prop. 2.2 and
 Lemma 4.2, with the closed forms of 2.8; `proposition_4_3_of` in `MertensNote/Discharge.lean` takes
-E2, E3, `RosserSchoenfeld1962.v1` and Lemma 2.5. The parameters are the note's (`N = (L/24)²`,
+E2, E3 and `RosserSchoenfeld1962.v1` (Lemma 2.5 is proved). The parameters are the note's (`N = (L/24)²`,
 `δ = log(3/2)/D`, `T = 8√x e^{-βL/D}`, so `N^{-δ} = 2/3`, `κ = log 3/D`, `coth v = 5`,
 `J₀ = 8/D`, `J₁ = 4 log(27/4)/D²`); the integral over the segment is bounded by Prop. 2.2 as
 `≤ 4 e^{R(t₀)+S} T^κ/κ` (the note: `(1/κ)(1 + σ/T)³ T^κ`). The numerics are cruder than the note's:
@@ -316,33 +333,54 @@ from (4.2) by monotonicity in `L`: `η` decreases (in place of the note's logari
 (Mathlib's `Real.log_div_self_antitoneOn`).
 
 **4.5 Theorem 1.1.**
-- `10^16 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 816 intervals of the small certificate, with the
-  numerics node.
+- `10^12 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 822 intervals of the small certificate (§4).
 - `log x ≥ 10^40`: Prop. 4.3; (1.4) with `c = 0.5` follows from it, since
   `(β/2) log log x ≤ (log log x - log 24)/2` once `log log x ≥ 71`: **L**
-  (`bound_half_of_proposition_4_3`; with `bound_mono`, this gives all five clauses of (1.4) for
+  (`bound_half_of_proposition_4_3`; with `bound_mono`, this gives all six clauses of (1.4) for
   `log x ≥ 10^40`).
-- `x ≤ 10^16`: the Hurst node (see the message of 1 December for alternatives).
+- Nothing below `10^12`: since 1 December the theorem starts there (no Hurst node).
 
 ## 4. Numerics (§4.2 of the note)
 
-The small certificate has 14 parameter sets, 816 intervals `[L₁, L₂]` and 167 pairs `(N, δ)`. It
-splits into two parts, as the note says:
-- **The model claims for the 167 pairs:** enclosures of `κ`, `J_{1/2}`, `J_1` and
-  `2 log cosh(log N/4)`, and upper bounds for `S*`, `σ̃` and `log G(λ)` for `λ = ±1, ±λ_j` (664
-  values of `G`). They need the primes up to `2·10^7`, and Lemma 3.4(iii) beyond for 91 pairs.
-- **The rest**, now checked by the Python program of under 500 lines (decimal interval arithmetic):
-  `M_j`, `E_j`, `C_j`, `F_j`, `ω_j`, `Δ`, the bound `G` on each interval, and coverage. The awkward
-  points are exp and log at huge arguments and `log k!` via Robbins.
+There are two certificates, files of exact decimals (`cert_small.json` and `cert_pw.json` in the
+note's code, both checked by `check_cert.py`):
+- **The small certificate** (Theorem 1.1): 15 parameter sets, 822 intervals `[L₁, L₂]` covering
+  `[12 log 10, 10^40]`, 171 pairs `(N, δ)`.
+- **The certificate without averaging** (the last column of Table 2: `k_j = 0` for every piece, so
+  `𝔐_j = e^{S*_j}` and `𝔈_j = 0`): 14 parameter sets, 8192 intervals covering `[16 log 10, 10^40]`,
+  96 pairs `(N, δ)`. It gives `c = 0.95`, `0.85`, `0.8`, `0.7`, `0.6`, `0.5` from `x = 10^16`,
+  `10^93`, `10^188`, `10^1260`, `10^(1.2·10^5)`, `10^(10^26)`.
 
-**Proposal.**
-- First, a numerics node whose conclusions are the model claims, stated in terms of `N`, `δ` and the
-  definitions of §§2–3, and justified by computation (Arb).
-- Then the rest proved in Lean, from the certificate file: it is elementary, and it is what turns the
-  model claims into Theorem 1.1 on `[16 log 10, 10^40]`.
-- The model claims in Lean (sieve to `2·10^7`, bins, trapezoidal rule) are a later project.
+Each splits into two parts, as the note says:
+- **The model claims**, for each pair `(N, δ)`: enclosures of `κ`, `J_{1/2}`, `J_1` and
+  `2 log cosh(log N/4)`, and upper bounds for `S*`; for the small certificate also for `σ̃` and
+  `log G(λ)`, `λ = ±1, ±λ_j` (676 values of `G`). The note computes them from three ranges of
+  primes: `p ≤ 10^3` exactly (for `G`, the trapezoidal rule with an aliasing bound);
+  `10^3 < p ≤ 2·10^7` sieved (`π(2·10^7) = 1 270 607`) and grouped into 198 bins, with chord and
+  tangent bounds; `p > 2·10^7` by Lemma 3.4(iii), for 91 of the 171 pairs of the small certificate
+  and 64 of the 96 of the other. In the certificate without averaging every `N` is at most
+  `e^{12.25}` for `x ≤ 10^1260`, so only primes below `2.1·10^5` occur there.
+- **The rest:** `𝔐_j`, `𝔈_j`, `C_j`, `F_j`, `ω_j`, `Δ`, the bound `G` on each interval, and
+  coverage. The note's checker does this in under 500 lines of decimal interval arithmetic; the
+  awkward points are exp and log at huge arguments and `log k!` via Robbins.
 
-I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`) when we get there.
+**Plan (1 December).** Harald's suggestion: the model claims in Lean too, with the primes up to
+`2·10^7` from a segmented sieve; the assembly and the version without averaging then follow. This
+replaces the computation-justified node proposed earlier. In order:
+1. **The certificate without averaging.** Its model claims are only `κ`, `J_{1/2}`, `J_1`,
+   `log cosh` and `S*`, and up to `x = 10^1260` they involve only the primes below `2.1·10^5`. It
+   gives the last column of Table 2 in Lean, and it exercises everything that the small certificate
+   needs except `G` and `σ̃`.
+2. **The primes up to `2·10^7`**, by a segmented sieve whose output is checked by the kernel:
+   IEANTN's Comparator does not accept `native_decide`, which goes through `Lean.ofReduceBool`.
+   Evaluating the weights `(log p)^m p^{-ν}` prime by prime in the kernel would be slow (`1.27·10^6`
+   primes). A likely way is to bound the sums over each bin from prime counts on a finer grid and the
+   monotonicity of the weights. The certificates have little room at the high end (the largest
+   `G log L₁/L₁` are `0.59990` against `0.6` and `0.49988` against `0.5`), so these bounds must be
+   nearly as tight as the note's.
+3. **`G(λ)` and `σ̃`**: the trapezoidal rule with the aliasing bound for `p ≤ 10^3`, Lemma 3.4(i)
+   beyond.
+4. **The rest**, from the certificate files: elementary, given exp and log at large arguments.
 
 ## 5. Order of work
 
@@ -354,7 +392,7 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   Prop. 2.2, Lemma 2.5 and C2); Prop. 2.2 from (2.6) (`ineq_2_6`), Lemmas 2.1 and 2.4, B2, A5 and C2;
   (2.6) from `WeilExplicitFormula.v1` (E3), (2.4), A1, A2 and B1; (4.2) from Lemma 4.1 and
   Prop. 3.3; Lemma 4.4 from (4.2); the closed forms of 2.8; Prop. 4.3 from Lemma 4.1, Prop. 2.2 and
-  Lemma 4.2 (1 December).
+  Lemma 4.2 (1 December); Lemma 2.5 (1 December, 2.10).
   All with the standard axioms only.
 - **Library chat, 30 Nov:** A1–C2 proved on `mv-lemma-12-14` (`514bed8`, `8deecf8`, `9d7991c`,
   `f0ed8c5`), at the ICERM fork's versions; ported here the same day (`MertensNote/Classical/`),
@@ -366,10 +404,10 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
   1. Lemma 3.1, Lemma 3.4(ii), the `χ`-count, Lemma 3.4(iii), Lemma 4.2, (4.2), Lemma 4.4 (done).
   2. Lemma 2.1 (done) and Lemma 3.2 (done).
   3. Prop. 2.2 (done from (2.6)) and (2.6) (done, from `WeilExplicitFormula.v1`, (2.4), A1, A2, B1).
-  4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5, Lemma 4.1 (done), Lemma 4.2 (done), Prop. 4.3
-     (done).
-  5. The assembly.
-- **Laptop (later):** Task 8, `ZetaZeroLocations.v1`.
+  4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5 (done), Lemma 4.1 (done), Lemma 4.2 (done),
+     Prop. 4.3 (done).
+  5. The numerics and the assembly (§4).
+- **Laptop (later):** Task 8. `ZetaZeroLocations.v1` is no longer needed here (2.10).
 
 ## 6. Decisions for Harald
 
@@ -377,4 +415,4 @@ I need `mertens_rh_code.zip` of 27 November (`cert_small.json`, `check_cert.py`)
    30 November), library `MertensNote`.
 2. The family name and source of the IEANTN node. This depends on whether the note becomes a paper
    or an appendix to Chirre–Helfgott. The Lean work does not depend on it.
-3. Numerics: a computation-justified node first, as proposed in §4?
+3. Numerics: in Lean, starting with the certificate without averaging (Harald, 1 December; §4).

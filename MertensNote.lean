@@ -36,6 +36,12 @@ import MertensNote.Proofs.Bound42
 import MertensNote.Proofs.Lemma44
 import MertensNote.Proofs.WeightJ
 import MertensNote.Proofs.Prop43
+import MertensNote.Numerics.Rigor
+import MertensNote.Numerics.IntervalExp
+import MertensNote.Numerics.IntervalCExp
+import MertensNote.Numerics.EM2
+import MertensNote.Numerics.ZetaBox
+import MertensNote.Proofs.Lemma25
 
 /-!
 # The Mertens note: statements

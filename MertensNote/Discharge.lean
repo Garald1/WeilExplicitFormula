@@ -13,14 +13,16 @@ import MertensNote.Proofs.Digamma
 import MertensNote.Proofs.Lemma44
 import MertensNote.Proofs.Asymptotic
 import MertensNote.Proofs.Prop43
+import MertensNote.Proofs.Lemma25
 
 /-!
 # The results with the classical inputs discharged
 
 The proofs in `MertensNote/Proofs/` take the classical inputs of `MertensNote/Inputs.lean` as
-hypotheses, and `MertensNote/Classical/` proves A1–C2. Here the two are combined. What remains as
-hypotheses are the IEANTN nodes (`ZetaHadamard.v1` as E2, `Inputs.ZetaPartialFractions`;
-`WeilExplicitFormula.v1` as E3, `Inputs.WeilExplicitFormula`) and Lemma 2.5, not yet proved.
+hypotheses, and `MertensNote/Classical/` proves A1–C2. Here the two are combined, together with
+Lemma 2.5 (`lemma_2_5_holds`, `MertensNote/Proofs/Lemma25.lean`). What remains as hypotheses are the
+IEANTN nodes (`ZetaHadamard.v1` as E2, `Inputs.ZetaPartialFractions`; `WeilExplicitFormula.v1` as
+E3, `Inputs.WeilExplicitFormula`).
 `RosserSchoenfeld1962.v1` (`Inputs.PsiBoundRS62`) and D1–D2 enter Lemmas 3.4(iii) and 4.2 and
 Lemma 3.2 directly (`proof_lemma_3_4_iii`, `proof_lemma_4_2`, `proof_lemma_3_2`).
 -/
@@ -60,27 +62,26 @@ theorem proposition_3_3_of (hE2 : Inputs.ZetaPartialFractions)
     (hE3 : Inputs.WeilExplicitFormula) : proposition_3_3 :=
   proof_proposition_3_3 (proposition_2_2_of hE2 hE3)
 
-/-- **Lemma 4.1** from `ZetaHadamard.v1`, `WeilExplicitFormula.v1` and Lemma 2.5. -/
-theorem lemma_4_1_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula)
-    (h25 : lemma_2_5) : lemma_4_1 :=
-  proof_lemma_4_1 (proposition_2_2_of hE2 hE3) h25 Inputs.zetaRightOfOne
+/-- **Lemma 4.1** from `ZetaHadamard.v1` and `WeilExplicitFormula.v1`. -/
+theorem lemma_4_1_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula) :
+    lemma_4_1 :=
+  proof_lemma_4_1 (proposition_2_2_of hE2 hE3) lemma_2_5_holds Inputs.zetaRightOfOne
 
-/-- **(4.2)** from `ZetaHadamard.v1`, `WeilExplicitFormula.v1` and Lemma 2.5. -/
-theorem bound_4_2_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula)
-    (h25 : lemma_2_5) : bound_4_2 :=
-  proof_bound_4_2 (lemma_4_1_of hE2 hE3 h25) (proposition_3_3_of hE2 hE3)
+/-- **(4.2)** from `ZetaHadamard.v1` and `WeilExplicitFormula.v1`. -/
+theorem bound_4_2_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula) :
+    bound_4_2 :=
+  proof_bound_4_2 (lemma_4_1_of hE2 hE3) (proposition_3_3_of hE2 hE3)
 
-/-- **Lemma 4.4** from `ZetaHadamard.v1`, `WeilExplicitFormula.v1` and Lemma 2.5. -/
-theorem lemma_4_4_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula)
-    (h25 : lemma_2_5) : lemma_4_4 :=
-  proof_lemma_4_4 (bound_4_2_of hE2 hE3 h25)
+/-- **Lemma 4.4** from `ZetaHadamard.v1` and `WeilExplicitFormula.v1`. -/
+theorem lemma_4_4_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula) :
+    lemma_4_4 :=
+  proof_lemma_4_4 (bound_4_2_of hE2 hE3)
 
 /-- **Proposition 4.3** ((1.5) for `log x ≥ 10^40`) from `ZetaHadamard.v1`,
-`WeilExplicitFormula.v1`, `RosserSchoenfeld1962.v1` and Lemma 2.5. -/
+`WeilExplicitFormula.v1` and `RosserSchoenfeld1962.v1`. -/
 theorem proposition_4_3_of (hE2 : Inputs.ZetaPartialFractions)
-    (hE3 : Inputs.WeilExplicitFormula) (hRS : Inputs.PsiBoundRS62) (h25 : lemma_2_5) :
-    proposition_4_3 :=
-  proof_proposition_4_3 (lemma_4_1_of hE2 hE3 h25) (proposition_2_2_of hE2 hE3)
+    (hE3 : Inputs.WeilExplicitFormula) (hRS : Inputs.PsiBoundRS62) : proposition_4_3 :=
+  proof_proposition_4_3 (lemma_4_1_of hE2 hE3) (proposition_2_2_of hE2 hE3)
     (proof_lemma_4_2 hRS)
 
 end MertensNote
