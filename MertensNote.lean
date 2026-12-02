@@ -50,6 +50,8 @@ import MertensNote.Numerics.IEval
 import MertensNote.Numerics.Sieve
 import MertensNote.Numerics.SBound
 import MertensNote.Numerics.SPairs
+import MertensNote.Numerics.ModelBounds
+import MertensNote.Numerics.SData.Model
 
 /-!
 # The Mertens note: statements

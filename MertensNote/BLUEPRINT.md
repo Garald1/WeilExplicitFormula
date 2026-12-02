@@ -411,8 +411,13 @@ axioms only), about 8 minutes for all 27 on one core, at most 5.3 GB of memory. 
   `cert_pw.json`; `scripts/sbound_ref.py` transcribes the Lean functions in Python, only to fill in
   the numbers. The checks are split into chunks to keep each kernel call small.
 
-Still to do for `pointwise_low` (`Statement.lean`): enclosures of `κ`, `J_{1/2}`, `J_1` and
-`log cosh` for the 27 pairs, then `G` on the 229 intervals and the assembly from `lemma_4_4_of`.
+The other model quantities of these pairs are elementary: with `u = N^{-δ}` and `w = -log(1 - u)`,
+`κ = w/log N`, `J₀ = 4u/((1 - u) log N)`, `J₁ = (4/log² N)(uδ log N/(1 - u) + w)` and
+`J_{1/2} ≤ √(J₀J₁)` (`Numerics/ModelBounds.lean`, from the closed forms of `Proofs/WeightJ.lean`).
+`Numerics/SData/Model.lean` checks fixed-point bounds for `w` for the 27 pairs.
+
+Still to do for `pointwise_low` (`Statement.lean`): `G` on the 229 intervals, and the assembly from
+`lemma_4_4_of`.
 
 ## 5. Order of work
 
