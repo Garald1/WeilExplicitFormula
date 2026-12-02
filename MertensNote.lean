@@ -53,6 +53,12 @@ import MertensNote.Numerics.SBound
 import MertensNote.Numerics.SPairs
 import MertensNote.Numerics.ModelBounds
 import MertensNote.Numerics.SData.Model
+import MertensNote.Numerics.ExpSq
+import MertensNote.Numerics.GBound
+import MertensNote.Numerics.GSound
+import MertensNote.Numerics.GInterval
+import MertensNote.Numerics.GData.Chains
+import MertensNote.PointwiseLow
 
 /-!
 # The Mertens note: statements

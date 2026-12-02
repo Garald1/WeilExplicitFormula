@@ -420,17 +420,44 @@ With these `S` in place of the certificate's `S*` (and its other model claims), 
 `check_cert.py` passes on sets 0–3: worst `c` = `0.949948`, `0.849844`, `0.799847`, `0.771237`
 against `0.95`, `0.85`, `0.8`, `0.8`.
 
-Still to do for `pointwise_low` (`Statement.lean`): `G` on the 229 intervals, and the assembly from
-`lemma_4_4_of`. The plan: on each interval, check `∑_i exp(λ_i - Λ) ≤ 1`, where `Λ` is a lower bound
-for `c L₁/log L₁` and `λ_i` an upper bound for the logarithm of the `i`-th term of the sum inside
-`G` (Lemma 4.4): `(e^l/6)(1 + η₁)`; the three terms of `e^{-L₁/2}Δ`; `e^{δL₂}Z₀ arsinh(t₀/σ)/π`;
-`e^{δL₂}Z₀t₀√(σ² + t₀²)/(πT₁²)`; and, for each piece, `e^{δL₂ + C_j + S_j} F_j/π`, with `F_j`
-bounded by `Proofs/PieceIntegral.lean` (`F_j ≤ Ā²(e^{κ b_{j+1}} - e^{κ b_j})/κ`, or
-`F_j ≤ 2Ā^{κ+2}T̄^κ/(κ(κ + 2))` for the piece that reaches `ĀT̄`). Logarithms of products are sums;
-the few logarithms needed (`log 2`, `log 3`, `log π`, `log L₁`, …) are checked through `exp`, as for
-the bounds `S`. None of the terms is negligible at the margin: near `x = 10^16`, the second term of
-`e^{-L₁/2}Δ` is about `4·10^-4` of the total, which is the order of the room left in `G`.
-`σ̃_j` (which does not enter `G` when `k_j = 0`) comes from Lemma 3.4 (i).
+**Done (2 December): `pointwise_low`.** `MertensNote/PointwiseLow.lean` proves
+`pointwise_low_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula) :
+pointwise_low` (standard axioms only): (1.4) with `c = 0.95` for `10^16 ≤ x ≤ 10^1260`, `0.85` from
+`10^93` and `0.8` from `10^188`. It uses `lemma_4_4_of`, `lemma_3_4_i_holds` (for the hypothesis on
+`σ̃_j` in `Admissible42`, with `σ̃_j = max(σ̃, 1)`; `σ̃` does not enter `G` when `k_j = 0`), the bounds
+`S` above, and a check of `G` on the 229 intervals of the certificate. The parts:
+- `Numerics/ExpSq.lean`: `e^{z/2^64}` for `z : ℤ`, as `(e^{z/2^76})^{2^12}`, with the Taylor series of
+  `Fixed.expNeg` and twelve squarings, rounded up or down. Large values are natural numbers, so the
+  relative precision (about `3·10^-15`) does not depend on the size of the argument. Logarithms are
+  checked through it (`logLe`, `logGe`).
+- `Numerics/GBound.lean`: the checker. For each interval it computes an upper bound `U` for the
+  argument of the logarithm in `G` (Lemma 4.4) and checks `U ≤ e^Λ` with `Λ ≤ c L₁/log L₁`:
+  - `(e^l/6)(1 + η₁)`, with `log(2T₁/c₁) ≤ log 16 + L₁/2 - l`;
+  - `e^{-L₁/2}Δ`, with `K' ≤ 2c₁(c₁ - σ)/(0.999π)` (as `T₁ ≥ e^{10}`),
+    `log((T₂ + 2π)/2π) ≤ log(T₂/2π) + 2π/T₂`, and `M_σ` from the bound for `R(e²)` below;
+  - `(e^{δL₂}/π)(Z₀ arsinh(t₀/σ) + Z₀t₀√(σ² + t₀²)/T₁²)`, with `arsinh` from a checked logarithm and
+    the second term at most `Z₀e²(e² + 1)e^{-20}`;
+  - `Σ`, from the closed form of `F_j` (`Proofs/PieceIntegral.lean`), without loss: below the top,
+    `F_j = e^{κb_{j+1}}(Ā²(1 - e^{-κΔ_j})/κ - (e^{2b_{j+1}}/T̄²)(1 - e^{-(κ+2)Δ_j})/(κ + 2))`,
+    `Δ_j = b_{j+1} - b_j`; for the piece that reaches `ĀT̄`,
+    `F_m = Ā²(ĀT̄)^κ(2/(κ(κ + 2)) - ρ^κ/κ + ρ^{κ+2}/(κ + 2))`, `ρ = e^{b_m}/ĀT̄`. `C_j` comes from
+    `R(e^b) = J_{1/2}/√(2e^b + 1) + 2cosh²(log N/4)J₁e^{-2b}`, with `1/√(2e^b + 1)` checked by
+    squaring (the cruder `e^{-b/2}/√2` loses `10^-4` in `c` at `10^16`, more than the room), and
+    `log(1 + e^{-b}/2) ≤ e^{-b}/2`.
+  The quantities of each piece (`κ`, `J₀`, `J₁`, `J_{1/2}`, `cosh²`, `C_j + S_j`, `M_σ`, …) are checked
+  once per set (`Piece.ok`, `PSet.ok`).
+- `Numerics/GSound.lean`, `Numerics/GInterval.lean`: the soundness (`Iv.G_le`, `Iv.mertens_le`) and
+  the covering by chained intervals (`chain_bound`).
+- `Numerics/GData/`: the data, written by `scripts/gen_gbound.py` from `cert_pw.json` and
+  `SData/`; `scripts/gbound_ref.py` transcribes the Lean functions in Python, only to choose the data
+  (the piece `j₀` used in `Δ`, the piece that reaches `ĀT̄`, the checked logarithms). About 40 s of
+  kernel time for the 229 intervals, at most 4.2 GB of memory.
+- The intervals are those of `cert_pw.json`, except the last: its `L₂` is the double just below
+  `1260 log 10` (by `2·10^-13`), and it is extended to just above (the note's certificate continues
+  with set 4). The check passes there with room (`c = 0.7712`).
+
+The worst `c` of the Lean bounds are `0.949953`, `0.849843`, `0.799847`, `0.771238`, against `0.95`,
+`0.85`, `0.8`, `0.8` (the note's checker: `0.949948`, `0.849844`, `0.799847`, `0.771237`).
 
 ## 5. Order of work
 
@@ -456,7 +483,7 @@ the bounds `S`. None of the terms is negligible at the margin: near `x = 10^16`,
   3. Prop. 2.2 (done from (2.6)) and (2.6) (done, from `WeilExplicitFormula.v1`, (2.4), A1, A2, B1).
   4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5 (done), Lemma 4.1 (done), Lemma 4.2 (done),
      Prop. 4.3 (done).
-  5. The numerics and the assembly (§4).
+  5. The numerics and the assembly (§4): `pointwise_low` (2 December).
 - **Laptop (later):** Task 8. `ZetaZeroLocations.v1` is no longer needed here (2.10).
 
 ## 6. Decisions for Harald
