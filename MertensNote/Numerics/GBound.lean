@@ -11,18 +11,21 @@ import MertensNote.Model
 /-!
 # The bound `G` of Lemma 4.4, checked
 
-For an interval `[L₁, L₂]`, a parameter `l` and the pieces of §4.2 (all with `k_j = 0`, as in the
-certificate without averaging), `Iv.check` computes in fixed point an upper bound `U` for the
-argument of the logarithm in `G` (Lemma 4.4) and checks `U ≤ e^Λ` with `Λ ≤ c L₁/log L₁`.
-`Iv.sound` turns a successful check into `G ≤ c L₁/log L₁`.
+For an interval `[L₁, L₂]`, a parameter `l` and the pieces of §4.2, `Iv.check` computes in fixed
+point an upper bound `U` for the argument of the logarithm in `G` (Lemma 4.4) and checks `U ≤ e^Λ`
+with `Λ ≤ c L₁/log L₁`. `Iv.sound` turns a successful check into `G ≤ c L₁/log L₁`. A piece with
+`k_j = 0` (as in the certificate without averaging) has `𝔐_j = e^{S_j}` and `𝔈_j = 0`; for one with
+`k_j ≥ 1` (Proposition 3.3), `Piece.mOk` checks `𝔐_j ≤ e^{Sm}` and `𝔈_j ≤ e^{lE}` from bounds for
+`G(±1)`, `G(±λ_j)` and `σ̃`, which the piece carries.
 
 The quantities, with `σ = 1/2 + δ`, `T_i = 8e^{L_i/2 - l}`, `Ā = 1 + σ/T₁`, `T̄ = T₂`, `ĀT̄ = top`:
 * `u_A = (e^l/6)(1 + η₁)`, `η₁ ≤ (L₁ + 1)(log 16 + L₁/2 - l)/(πT₁)`;
 * `u_B = e^{-L₁/2} Δ`, with `K' ≤ 2c₁(c₁ - σ)/(0.999π)`;
 * `u_C = (e^{δL₂}/π)(Z₀ arsinh(t₀/σ) + Z₀t₀√(σ² + t₀²)/T₁² + Σ)`, where the piece `j` of `Σ`
-  below the top is `e^{C_j + S_j} e^{κb_{j+1}} (Ā² (1 - e^{-κΔ_j})/κ - e^{2b_{j+1}}/T̄² ·
+  below the top is `e^{C_j + Sm_j} e^{κb_{j+1}} (Ā² (1 - e^{-κΔ_j})/κ - e^{2b_{j+1}}/T̄² ·
   (1 - e^{-(κ+2)Δ_j})/(κ + 2))`, `Δ_j = b_{j+1} - b_j`, and the top piece `m` is
-  `e^{C_m + S_m} Ā² top^κ (2/(κ(κ + 2)) - ρ^κ/κ + ρ^{κ+2}/(κ + 2))`, `ρ = e^{b_m}/top`.
+  `e^{C_m + Sm_m} Ā² top^κ (2/(κ(κ + 2)) - ρ^κ/κ + ρ^{κ+2}/(κ + 2))`, `ρ = e^{b_m}/top`
+  (`Sm_j = S_j` if `k_j = 0`); each piece `j ≤ m` with `k_j ≥ 1` adds `ω_j 𝔈_j ≤ Ā² e^{omArg + lE}`.
 -/
 
 namespace MertensNote.GBound
@@ -83,8 +86,24 @@ structure Piece where
   rJ : ℕ
   rb : ℕ
   r2 : ℕ
+  /-- `k_j` of Proposition 3.3: `0` (no averaging, `𝔐_j = e^{S_j}`, `𝔈_j = 0`) by default. -/
+  k : ℕ := 0
+  /-- `c_j` and `λ_j` (fixed point). -/
+  cn : ℕ := 0
+  lamn : ℕ := 0
+  /-- Bounds for `G(1)`, `G(-1)`, `G(λ_j)`, `G(-λ_j)` and `σ̃_j` (fixed point), for `k_j ≥ 1`. -/
+  g1 : ℕ := 0
+  gm1 : ℕ := 0
+  gl : ℕ := 0
+  gml : ℕ := 0
+  sg : ℕ := 0
+  /-- `𝔐_j ≤ e^{Sm}` and `𝔈_j ≤ e^{lE}` (fixed point). `𝔈_j` is kept as a logarithm: `ω_j` can be
+  far below `2^{-64}` (at `b_j ≈ 207`, `ω_j ≈ e^{-194}`) while `ω_j 𝔈_j` is not. -/
+  Sm : ℕ := S
+  lE : ℤ := 0
 
-instance : Inhabited Piece := ⟨⟨⟨0, 0, 0, 0⟩, 0, 0, 0, 0, 0, 0, 0, 0⟩⟩
+instance : Inhabited Piece :=
+  ⟨{ pr := ⟨0, 0, 0, 0⟩, S := 0, wl := 0, wh := 0, b := 0, b' := 0, rJ := 0, rb := 0, r2 := 0 }⟩
 
 /-- `1/√(2e^{b} + 1) ≤ r/2^64`, checked by squaring. -/
 def rsqOk (b r : ℕ) : Bool := 2 ^ (3 * P) ≤ r * r * (2 * expLo b + one)
@@ -111,11 +130,17 @@ def Rhi (b r : ℕ) : ℕ :=
 /-- `log 2π - e^{-b}/2 ≥ vneg`. -/
 def vneg : ℕ := l2pilo.toNat - (expHi (-(pc.b : ℤ)) + 1) / 2
 
-/-- `C_j + S_j ≤ chi`. -/
-def chi : ℤ := (pc.Rhi pc.b pc.rb : ℤ) + pc.S - mulLo P pc.kl pc.vneg
+/-- `C_j ≤ cArg`. -/
+def cArg : ℤ := (pc.Rhi pc.b pc.rb : ℤ) - mulLo P pc.kl pc.vneg
 
-/-- `e^{C_j + S_j} ≤ ec`. -/
+/-- `C_j + log 𝔐_j ≤ chi`. -/
+def chi : ℤ := pc.cArg + pc.Sm
+
+/-- `e^{C_j} 𝔐_j ≤ ec`. -/
 def ec : ℕ := expHi pc.chi
+
+/-- `C_j + (κ - 1) b_j ≤ omArg`: `ω_j ≤ Ā² e^{omArg}` (`ω_j = w(e^{b_j}) A_j(e^{b_j})`). -/
+def omArg : ℤ := pc.cArg + mulHi P pc.kh pc.b - pc.b
 
 /-- `M_σ ≤ ms`. -/
 def msArg : ℤ := (mulHi P pc.kh y2 : ℤ) + pc.Rhi (2 * one) pc.r2 + pc.S
@@ -134,6 +159,77 @@ def d2 : ℕ := divHi P (2 * one) (mulLo P pc.kl (pc.kl + 2 * one))
 def ik : ℕ := divLo P one pc.kh
 def ik2 : ℕ := divHi P one (pc.kl + 2 * one)
 
+/-! #### `𝔐_j` and `𝔈_j` for `k_j ≥ 1` (Proposition 3.3) -/
+
+/-- `V = S + c`. -/
+def VH : ℕ := pc.S + pc.cn
+
+/-- `V^{2k+2}/(2k+2)! ≤ tailH`, `V²/((2k+3)(2k+4)) ≤ rH`. -/
+def tailH : ℕ := (IEval.powHi P pc.VH (2 * pc.k + 2) + ((2 * pc.k + 2).factorial - 1)) /
+  (2 * pc.k + 2).factorial
+def rH : ℕ := (mulHi P pc.VH pc.VH + ((2 * pc.k + 3) * (2 * pc.k + 4) - 1)) /
+  ((2 * pc.k + 3) * (2 * pc.k + 4))
+
+/-- `cosh x ≤ coshH x`. -/
+def coshH (x : ℕ) : ℕ := (expHi x + expHi (-(x : ℤ)) + 1) / 2
+
+/-- `cosh V - P_k(V) ≤ numH`: `cosh V`, or the tail bound if it is smaller. -/
+def numH : ℕ :=
+  if pc.rH < one then min (divHi P pc.tailH (one - pc.rH)) (coshH pc.VH) else coshH pc.VH
+
+/-- `P_k(x) ≥ pkLo x k`. -/
+def pkLo (x : ℕ) : ℕ → ℕ
+  | 0 => one
+  | i + 1 => pkLo x i + powLo x (2 * (i + 1)) / (2 * (i + 1)).factorial
+
+/-- `P_k(λV) ≥ denL`, and `ϱ ≤ rhoH`. -/
+def denL : ℕ := pkLo (mulLo P pc.lamn pc.VH) pc.k
+def rhoH : ℕ := divHi P pc.numH pc.denL
+
+/-- `e^{-2c}`, `e^{-c}`, `e^{λc}`, `e^{-λc}`, rounded up. -/
+def e2c : ℕ := expHi (-((2 * pc.cn : ℕ) : ℤ))
+def ec1 : ℕ := expHi (-(pc.cn : ℤ))
+def elc : ℕ := expHi (mulHi P pc.lamn pc.cn)
+def emlc : ℕ := expHi (-(mulLo P pc.lamn pc.cn : ℤ))
+
+/-- `𝔐 ≤ Mb`. -/
+def Mb : ℕ := pc.g1 + mulHi P pc.e2c pc.gm1 +
+  mulHi P (mulHi P pc.ec1 pc.rhoH) (mulHi P pc.elc pc.gl + mulHi P pc.emlc pc.gml)
+
+/-- `√x`, rounded up (fixed point). -/
+def sqrtH (x : ℕ) : ℕ := Nat.sqrt (x * one) + 1
+
+/-- `2k/σ̃² ∈ [aL, aH]`, `N^{1/2} ∈ [bL, bH]`, `λ²N^{1/2} ∈ [b2L, b2H]`. -/
+def aL : ℕ := divLo P (2 * pc.k * one) (mulHi P pc.sg pc.sg)
+def aH : ℕ := divHi P (2 * pc.k * one) (mulLo P pc.sg pc.sg)
+def bL : ℕ := expLo (pc.pr.lam / 2 : ℕ)
+def bH : ℕ := expHi (pc.pr.lam / 2 : ℕ)
+def b2L : ℕ := mulLo P (mulLo P pc.lamn pc.lamn) pc.bL
+def b2H : ℕ := mulHi P (mulHi P pc.lamn pc.lamn) pc.bH
+
+/-- `(s/μ²)^k cosh(μc) e^{μ²σ̃²/2} ≤ eTerm sL sH` for `μ² = min(2k/σ̃², s)`, `s ∈ [sL, sH]`. -/
+def eArg (sH : ℕ) : ℕ := (mulHi P (min pc.aH sH) (mulHi P pc.sg pc.sg) + 1) / 2
+def eTerm (sL sH : ℕ) : ℕ :=
+  mulHi P (mulHi P (IEval.powHi P (divHi P sH (min pc.aL sL)) pc.k)
+    (coshH (mulHi P (sqrtH (min pc.aH sH)) pc.cn))) (expHi (pc.eArg sH))
+
+/-- `𝔈 ≤ Eb`. -/
+def Eb : ℕ := mulHi P (mulHi P (12 * piHi) pc.ec1)
+  (pc.eTerm pc.bL pc.bH + mulHi P pc.rhoH (pc.eTerm pc.b2L pc.b2H))
+
+/-- The checks of `𝔐 ≤ e^{Sm}` and `𝔈 ≤ e^{lE}`; for `k = 0`, `S ≤ Sm`. The arguments of `expHi` are
+at most `2^{P+12}`. -/
+def mOk : Bool :=
+  if pc.k = 0 then decide (pc.S ≤ pc.Sm) else
+    0 < pc.lamn && pc.kh < one && 0 < mulLo P pc.sg pc.sg && 0 < pc.denL &&
+      0 < min pc.aL pc.bL && 0 < min pc.aL pc.b2L &&
+      pc.VH ≤ 2 ^ (P + nsq) && mulHi P pc.lamn pc.cn ≤ 2 ^ (P + nsq) &&
+      pc.pr.lam / 2 ≤ 2 ^ (P + nsq) &&
+      mulHi P (sqrtH (min pc.aH pc.bH)) pc.cn ≤ 2 ^ (P + nsq) &&
+      mulHi P (sqrtH (min pc.aH pc.b2H)) pc.cn ≤ 2 ^ (P + nsq) &&
+      pc.eArg pc.bH ≤ 2 ^ (P + nsq) && pc.eArg pc.b2H ≤ 2 ^ (P + nsq) &&
+      pc.Mb ≤ expLo pc.Sm && pc.Eb ≤ expLo pc.lE && pc.omArg + pc.lE ≤ 2 ^ (P + nsq)
+
 /-- The checks on a piece. -/
 def ok : Bool :=
   pc.pr.ok && pc.pr.wOk pc.wl pc.wh && 0 < expBigLo (pc.pr.k * 2 ^ (P - 4)) &&
@@ -141,7 +237,8 @@ def ok : Bool :=
     0 < mulLo P pc.pr.lam (one - pc.pr.uh) && 0 < mulLo P pc.pr.lam pc.pr.lam &&
     0 < mulLo P pc.kl (pc.kl + 2 * one) &&
     (expHi (-(pc.b : ℤ)) + 1) / 2 ≤ l2pilo.toNat && 0 < pc.b &&
-    pc.chi ≤ 2 ^ (P + nsq) && pc.msArg ≤ 2 ^ (P + nsq) && mulHi P pc.kh pc.b' ≤ 2 ^ (P + nsq)
+    pc.chi ≤ 2 ^ (P + nsq) && pc.msArg ≤ 2 ^ (P + nsq) && mulHi P pc.kh pc.b' ≤ 2 ^ (P + nsq) &&
+    pc.mOk
 
 end Piece
 
@@ -263,8 +360,12 @@ def sumBelow (f : ℕ → ℕ) : ℕ → ℕ
   | 0 => 0
   | n + 1 => sumBelow f n + f n
 
+/-- The term `ω_j 𝔈_j ≤ Ā² e^{omArg + lE}` of a piece `j ≤ m`. -/
+def tE (pc : Piece) : ℕ := if pc.k = 0 then 0 else mulHi P (iv.A2 s) (expHi (pc.omArg + pc.lE))
+
 /-- `Σ ≤ sig`. -/
-def sig : ℕ := sumBelow (fun j ↦ iv.tNon s (s.ps.getD j default)) iv.m + iv.tTop s
+def sig : ℕ := sumBelow (fun j ↦ iv.tNon s (s.ps.getD j default) + iv.tE s (s.ps.getD j default))
+  iv.m + iv.tTop s + iv.tE s (iv.pm s)
 
 /-- `u_C ≤ uC`. -/
 def uC : ℕ := mulHi P (mulHi P (expHi (mulHi P s.dn iv.n2)) ipiH) (s.ash + iv.sig s)

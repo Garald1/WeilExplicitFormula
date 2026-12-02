@@ -6,12 +6,13 @@
 know that every check passes before the kernel is asked. It is not trusted: the kernel recomputes
 everything.
 """
+import math
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sbound_ref import (P, TWO_P, mulLo, mulHi, divLo, divHi, natsub, toNat, expNegLo,  # noqa: E402
-                        expNegHi, expBigLo, expBigHi)
+                        expNegHi, expBigLo, expBigHi, powHi, powLo)
 
 ONE = TWO_P
 NSQ = 12
@@ -94,7 +95,12 @@ def consts_ok():
 
 
 class Piece:
-    def __init__(self, k, dn, M, J, S, wl, wh, b, b2, rJ=None, rb=None, r2=None):
+    def __init__(self, k, dn, M, J, S, wl, wh, b, b2, rJ=None, rb=None, r2=None,
+                 kj=0, cn=0, lamn=0, g1=0, gm1=0, gl=0, gml=0, sg=0, Sm=None, lE=0):
+        self.kj, self.cn, self.lamn = kj, cn, lamn
+        self.g1, self.gm1, self.gl, self.gml, self.sg = g1, gm1, gl, gml, sg
+        self.Sm = S if Sm is None else Sm
+        self.lE = lE
         self.pr = SPair(k, dn, M, J)
         self.rb = rb if rb is not None else self.isq(b)
         self.r2 = r2 if r2 is not None else self.isq(2 * ONE)
@@ -113,7 +119,9 @@ class Piece:
         self.chh = (divHi(ONE, expBigLo(e4)) + expBigHi(e4) + 1) // 2
         self.ch2 = mulHi(self.chh, self.chh)
         self.vneg = natsub(toNat(L2PILO), (expHi(-b) + 1) // 2)
-        self.chi = self.Rhi(b, self.rb) + S - mulLo(self.kl, self.vneg)
+        self.cArg = self.Rhi(b, self.rb) - mulLo(self.kl, self.vneg)
+        self.chi = self.cArg + self.Sm
+        self.omArg = self.cArg + mulHi(self.kh, b) - b
         self.ec = expHi(self.chi)
         self.msArg = mulHi(self.kh, Y2) + self.Rhi(2 * ONE, self.r2) + S
         self.ms = max(Z0, expHi(self.msArg))
@@ -126,6 +134,121 @@ class Piece:
         self.d2 = divHi(2 * ONE, mulLo(self.kl, self.kl + 2 * ONE))
         self.ik = divLo(ONE, self.kh)
         self.ik2 = divHi(ONE, self.kl + 2 * ONE)
+
+    # ---- k_j >= 1 (Proposition 3.3): `mOk`
+    def VH(self):
+        return self.S + self.cn
+
+    def tailH(self):
+        k = self.kj
+        f = math.factorial(2 * k + 2)
+        return (powHi(self.VH(), 2 * k + 2) + (f - 1)) // f
+
+    def rH(self):
+        k = self.kj
+        q = (2 * k + 3) * (2 * k + 4)
+        return (mulHi(self.VH(), self.VH()) + (q - 1)) // q
+
+    @staticmethod
+    def coshH(x):
+        return (expHi(x) + expHi(-x) + 1) // 2
+
+    def numH(self):
+        rH = self.rH()
+        if rH < ONE:
+            return min(divHi(self.tailH(), ONE - rH), self.coshH(self.VH()))
+        return self.coshH(self.VH())
+
+    @staticmethod
+    def pkLo(x, k):
+        acc = ONE
+        for i in range(1, k + 1):
+            acc += powLo(x, 2 * i) // math.factorial(2 * i)
+        return acc
+
+    def denL(self):
+        return self.pkLo(mulLo(self.lamn, self.VH()), self.kj)
+
+    def rhoH(self):
+        return divHi(self.numH(), self.denL())
+
+    def Mb(self):
+        e2c = expHi(-(2 * self.cn))
+        ec1 = expHi(-self.cn)
+        elc = expHi(mulHi(self.lamn, self.cn))
+        emlc = expHi(-mulLo(self.lamn, self.cn))
+        return (self.g1 + mulHi(e2c, self.gm1) +
+                mulHi(mulHi(ec1, self.rhoH()), mulHi(elc, self.gl) + mulHi(emlc, self.gml)))
+
+    @staticmethod
+    def sqrtH(x):
+        return math.isqrt(x * ONE) + 1
+
+    def aL(self):
+        return divLo(2 * self.kj * ONE, mulHi(self.sg, self.sg))
+
+    def aH(self):
+        return divHi(2 * self.kj * ONE, mulLo(self.sg, self.sg))
+
+    def bL(self):
+        return expLo(self.pr.lam // 2)
+
+    def bH(self):
+        return expHi(self.pr.lam // 2)
+
+    def b2L(self):
+        return mulLo(mulLo(self.lamn, self.lamn), self.bL())
+
+    def b2H(self):
+        return mulHi(mulHi(self.lamn, self.lamn), self.bH())
+
+    def eArg(self, sH):
+        return (mulHi(min(self.aH(), sH), mulHi(self.sg, self.sg)) + 1) // 2
+
+    def eTerm(self, sL, sH):
+        return mulHi(mulHi(powHi(divHi(sH, min(self.aL(), sL)), self.kj),
+                           self.coshH(mulHi(self.sqrtH(min(self.aH(), sH)), self.cn))),
+                     expHi(self.eArg(sH)))
+
+    def Eb(self):
+        ec1 = expHi(-self.cn)
+        return mulHi(mulHi(12 * PIHI, ec1), self.eTerm(self.bL(), self.bH()) +
+                     mulHi(self.rhoH(), self.eTerm(self.b2L(), self.b2H())))
+
+    def mOk(self):
+        if self.kj == 0:
+            return self.S <= self.Sm
+        return (0 < self.lamn and self.kh < ONE and 0 < mulLo(self.sg, self.sg) and 0 < self.denL() and
+                0 < min(self.aL(), self.bL()) and 0 < min(self.aL(), self.b2L()) and
+                self.VH() <= LIM and mulHi(self.lamn, self.cn) <= LIM and self.pr.lam // 2 <= LIM and
+                mulHi(self.sqrtH(min(self.aH(), self.bH())), self.cn) <= LIM and
+                mulHi(self.sqrtH(min(self.aH(), self.b2H())), self.cn) <= LIM and
+                self.eArg(self.bH()) <= LIM and self.eArg(self.b2H()) <= LIM and
+                self.Mb() <= expLo(self.Sm) and self.Eb() <= expLo(self.lE) and
+                self.omArg + self.lE <= LIM)
+
+    @staticmethod
+    def least_log(x, lo):
+        """the least l >= lo with x <= expLo(l)"""
+        hi = 2 ** (P + 12)
+        assert x <= expLo(hi)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if x <= expLo(mid):
+                hi = mid
+            else:
+                lo = mid + 1
+        return lo
+
+    def choose_Sm_Eh(self):
+        """the smallest Sm >= 0 with Mb <= expLo(Sm), and the smallest lE with Eb <= expLo(lE)"""
+        self.Sm = self.least_log(self.Mb(), 0)
+        self.lE = self.least_log(self.Eb(), -2 ** (P + 12))
+        self.chi = self.cArg + self.Sm
+        self.ec = expHi(self.chi)
+        self.Mh = mulHi(self.ec, self.ek)
+        self.px = mulHi(self.Mh, self.xh)
+        self.py = mulLo(self.Mh, self.yl)
 
     @staticmethod
     def isq(b):
@@ -149,7 +272,8 @@ class Piece:
                 0 < mulLo(pr.lam, natsub(ONE, pr.uh)) and 0 < mulLo(pr.lam, pr.lam) and
                 0 < mulLo(self.kl, self.kl + 2 * ONE) and
                 (expHi(-self.b) + 1) // 2 <= toNat(L2PILO) and 0 < self.b and
-                self.chi <= LIM and self.msArg <= LIM and mulHi(self.kh, self.b2) <= LIM)
+                self.chi <= LIM and self.msArg <= LIM and mulHi(self.kh, self.b2) <= LIM and
+                self.mOk())
 
 
 def rsqOk(b, r):
@@ -232,9 +356,15 @@ class Iv:
         br = natsub(pm.d2 + mulHi(rk2, pm.ik2), mulLo(rk, pm.ik))
         return mulHi(mulHi(pm.ec, self.A2), mulHi(tk, br)), tkArg
 
+    def tE(self, pc):
+        if pc.kj == 0:
+            return 0
+        return mulHi(self.A2, expHi(pc.omArg + pc.lE))
+
     def sig(self):
         t, tkArg = self.top()
-        return sum(self.tNon(self.s.ps[j]) for j in range(self.m)) + t, tkArg
+        return (sum(self.tNon(self.s.ps[j]) + self.tE(self.s.ps[j]) for j in range(self.m)) + t +
+                self.tE(self.s.ps[self.m]), tkArg)
 
     def compute(self):
         s = self.s

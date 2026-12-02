@@ -72,6 +72,11 @@ import MertensNote.Proofs.ConvexitySig
 import MertensNote.Numerics.SigBound
 import MertensNote.Numerics.SigData.SG70
 import MertensNote.PointwiseLow
+import MertensNote.Proofs.RhoBounds
+import MertensNote.Numerics.GSoundK
+import MertensNote.Numerics.GModelK
+import MertensNote.Numerics.AvData.Chains
+import MertensNote.AveragedLow
 
 /-!
 # The Mertens note: statements

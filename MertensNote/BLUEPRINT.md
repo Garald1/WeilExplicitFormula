@@ -333,7 +333,9 @@ from (4.2) by monotonicity in `L`: `η` decreases (in place of the note's logari
 (Mathlib's `Real.log_div_self_antitoneOn`).
 
 **4.5 Theorem 1.1.**
-- `10^12 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 822 intervals of the small certificate (§4).
+- `10^12 ≤ x ≤ exp(10^40)`: Lemma 4.4 on the 822 intervals of the small certificate (§4). Up to
+  `10^219` (its sets 0–5, 52 intervals): **L** (`theorem_1_1_low_of` in `MertensNote/AveragedLow.lean`,
+  2 December), from E2 and E3; sets 6–14 remain.
 - `log x ≥ 10^40`: Prop. 4.3; (1.4) with `c = 0.5` follows from it, since
   `(β/2) log log x ≤ (log log x - log 24)/2` once `log log x ≥ 71`: **L**
   (`bound_half_of_proposition_4_3`; with `bound_mono`, this gives all six clauses of (1.4) for
@@ -507,6 +509,36 @@ the note's checker passes on sets 0–5: worst `c` = `0.923917`, `0.847790`, `0.
 `cosh V - P_k(V) ≤ (V^{2k+2}/(2k+2)!)/(1 - V²/((2k+3)(2k+4)))` for the 12 rows with `V < 2k + 2`
 (with `cosh V` instead, sets 0–5 fail).
 
+**Done (2 December): Theorem 1.1 up to `10^219` (`theorem_1_1_low`).** `MertensNote/AveragedLow.lean`
+proves `theorem_1_1_low_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula) :
+theorem_1_1_low` (the six clauses of (1.4), for `x ≤ 10^219`), by the checker of `pointwise_low`
+extended to pieces with `k_j ≥ 1`:
+- `Numerics/GBound.lean`: a piece now also carries `k_j`, `c_j`, `λ_j`, bounds for `G(±1)`,
+  `G(±λ_j)` and `σ̃`, and `Sm`, `lE` with `𝔐_j ≤ e^{Sm}` and `𝔈_j ≤ e^{lE}`, checked by `Piece.mOk`:
+  `ϱ ≤ min(cosh V, tail)/P_k(λV)` with `V = S + c` and the tail bound when `V² < (2k+3)(2k+4)`,
+  `P_k(λV)` from below term by term, and `μ₁² = min(2k/σ̃², N^{1/2})`, `μ₂² = min(2k/σ̃², λ²N^{1/2})`
+  as in `frakE`. The piece's `C_j + Sm` replaces `C_j + S_j` in `F_j`'s term, so the closed forms of
+  `F_j` are used as before; `Δ` still uses `S_j`. The term `ω_j 𝔈_j ≤ Ā² e^{C_j + κ_j b_j - b_j + lE}`
+  is one exponential: `ω_j` alone is far below `2^{-64}` for the last pieces (about `e^{-194}` at
+  `b_j ≈ 207`), and with `𝔈_j` in fixed point the bound fails on set 5 (`c` up to `2.5`). For `k_j = 0`
+  the new fields have defaults (`Sm = S_j`) and nothing changes; `GData/` is as before.
+- `Proofs/RhoBounds.lean`: the tail bound for `cosh V - P_k(V)` (from the series of `cosh` and a
+  geometric series). `Numerics/GSoundK.lean`: `ϱ ≤ rhoH`, `𝔐_j ≤ e^{Sm}`, `𝔈_j ≤ e^{lE}`,
+  `ω_j ≤ Ā² e^{omArg}` and the term of a piece (`Piece.term_le`); `GInterval.lean` takes the model
+  bounds of the pieces as a hypothesis (`Piece.ModelOK`, trivial for `k_j = 0`).
+- `Numerics/GModelK.lean`: `Piece.modelOK_of`, the model bounds of a piece from `GCert.G_fin` (at the
+  indices of `±1`, `±λ_j` among the certificate's `λ`s) and from the bound for `σ̃` of `SigData/`.
+- `Numerics/AvData/`: the 6 sets (86 pieces, 66 with `k_j ≥ 1`) and the 52 intervals, written by
+  `scripts/gen_avg.py` (which also chooses `Sm`, `lE`, the piece `j₀` of `Δ` and the top piece, with
+  `scripts/gbound_ref.py`). About 1 minute to build all of it; at most 4.7 GB of memory,
+  most of it the imported data of `GMData/`, `GTData/`, `SMData/`, `SigData/`.
+- The intervals are those of the certificate, except the last of set 5: its `L₂` is the double just
+  below `219 log 10`, and it is extended to just above (the certificate continues with set 6).
+
+The worst `c` of the Lean bounds are `0.923926`, `0.847898`, `0.799450`, `0.699630`, `0.599886`,
+`0.499856`, against `0.93`, `0.85`, `0.8`, `0.7`, `0.6`, `0.5` (the note's checker, with the same
+model values: `0.923917`, `0.847790`, `0.799447`, `0.699626`, `0.599882`, `0.499855`).
+
 ## 5. Order of work
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
@@ -532,8 +564,9 @@ the note's checker passes on sets 0–5: worst `c` = `0.923917`, `0.847790`, `0.
   4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5 (done), Lemma 4.1 (done), Lemma 4.2 (done),
      Prop. 4.3 (done).
   5. The numerics and the assembly (§4): `pointwise_low` (2 December); `G(λ)` for sets 0–5 of the
-     small certificate (2 December); `S` and `σ̃` for them (2 December). Next for Theorem 1.1 up to
-     `e^{504}` (sets 0–5): the check of `G` on the intervals, with `𝔐_j` and `𝔈_j` for `k_j ≥ 1`.
+     small certificate (2 December); `S` and `σ̃` for them (2 December); Theorem 1.1 up to `10^219`
+     (`theorem_1_1_low`, 2 December). Next: sets 6–14 (up to `log x = 10^40`), then the assembly
+     with Proposition 4.3.
 - **Laptop (later):** Task 8. `ZetaZeroLocations.v1` is no longer needed here (2.10).
 
 ## 6. Decisions for Harald

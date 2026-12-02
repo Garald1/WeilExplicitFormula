@@ -3,7 +3,7 @@ Copyright (c) 2026 IEANTN contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Harald Helfgott
 -/
-import MertensNote.Numerics.GSound
+import MertensNote.Numerics.GSoundK
 import Mathlib.Analysis.SpecialFunctions.Log.Monotone
 
 /-!
@@ -25,11 +25,17 @@ namespace PSet
 
 variable (s : PSet)
 
-/-- `b_j`, `N_j`, `S_j`, `σ̃_j` of the pieces of `s`. -/
+/-- `b_j`, `N_j`, `S_j`, `σ̃_j`, `c_j`, `λ_j`, `k_j` of the pieces of `s`; for `k_j = 0`,
+`σ̃_j = max(σ̃, 1)` and `λ_j = 1` (they do not enter `G` then). -/
 noncomputable def bF (j : ℕ) : ℝ := fx P (s.ps.getD j default).b
 noncomputable def NF (j : ℕ) : ℝ := (s.ps.getD j default).pr.N
 noncomputable def SF (j : ℕ) : ℝ := fx P (s.ps.getD j default).S
-noncomputable def σF (j : ℕ) : ℝ := max (modelSigma (s.NF j) (fx P s.dn)) 1
+noncomputable def σF (j : ℕ) : ℝ := if (s.ps.getD j default).k = 0 then
+  max (modelSigma (s.NF j) (fx P s.dn)) 1 else fx P (s.ps.getD j default).sg
+noncomputable def cF (j : ℕ) : ℝ := fx P (s.ps.getD j default).cn
+noncomputable def lamF (j : ℕ) : ℝ := if (s.ps.getD j default).k = 0 then 1 else
+  fx P (s.ps.getD j default).lamn
+def kF (j : ℕ) : ℕ := (s.ps.getD j default).k
 
 variable {s}
 
@@ -552,12 +558,12 @@ lemma A_facts (h : iv.check s = true) :
   exact le_mulHi (by linarith) (by linarith) hAh hAh
 
 /-- **`Σ ≤ sig`**, and `Σ ≥ 0`. -/
-theorem pieceSum_le (h : iv.check s = true) (hs : s.ok = true) :
-    0 ≤ pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1)
-        (fun _ ↦ 0) (1 + (1 / 2 + fx P s.dn) / (8 * Real.exp (fx P iv.n1 / 2 - fx P iv.nl)))
+theorem pieceSum_le (h : iv.check s = true) (hs : s.ok = true) (hK : ∀ pc ∈ s.ps, pc.ModelOK) :
+    0 ≤ pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF
+        (1 + (1 / 2 + fx P s.dn) / (8 * Real.exp (fx P iv.n1 / 2 - fx P iv.nl)))
         (8 * Real.exp (fx P iv.n2 / 2 - fx P iv.nl)) ∧
-      pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1)
-        (fun _ ↦ 0) (1 + (1 / 2 + fx P s.dn) / (8 * Real.exp (fx P iv.n1 / 2 - fx P iv.nl)))
+      pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF
+        (1 + (1 / 2 + fx P s.dn) / (8 * Real.exp (fx P iv.n1 / 2 - fx P iv.nl)))
         (8 * Real.exp (fx P iv.n2 / 2 - fx P iv.nl)) ≤ fx P (iv.sig s) := by
   obtain ⟨hA1, hT, hA2, hlT, hL, hH⟩ := A_facts h
   set A := 1 + (1 / 2 + fx P s.dn) / (8 * Real.exp (fx P iv.n1 / 2 - fx P iv.nl))
@@ -567,24 +573,59 @@ theorem pieceSum_le (h : iv.check s = true) (hs : s.ok = true) :
   have hA0 : 0 < A := by linarith
   have hAT : 0 < A * T := mul_pos hA0 hT
   -- the summand
+  set hi : ℕ → ℝ := fun j ↦ if j + 1 < J then min (Real.exp (s.bF (j + 1))) (A * T) else A * T
+    with hhi_def
   set f : ℕ → ℝ := fun j ↦ if Real.exp (s.bF j) < A * T then
       Real.exp (constC (s.NF j) (fx P s.dn) (s.bF j)) *
-        (∫ t in Real.exp (s.bF j)..(if j + 1 < J then min (Real.exp (s.bF (j + 1))) (A * T) else A * T),
-          (A ^ 2 - t ^ 2 / T ^ 2) / t * t ^ kappa (s.NF j) (fx P s.dn)) * Real.exp (s.SF j)
+        (∫ t in Real.exp (s.bF j)..hi j,
+          (A ^ 2 - t ^ 2 / T ^ 2) / t * t ^ kappa (s.NF j) (fx P s.dn)) *
+          frakM (s.NF j) (fx P s.dn) (s.kF j) (s.SF j) (s.cF j) (s.lamF j) +
+        (A ^ 2 - Real.exp (s.bF j) ^ 2 / T ^ 2) / Real.exp (s.bF j) *
+          ampA (s.NF j) (fx P s.dn) (Real.exp (s.bF j)) *
+          frakE (s.NF j) (s.kF j) (s.SF j) (s.σF j) (s.cF j) (s.lamF j)
     else 0 with hf
-  have hsum : pieceSum42 (fx P s.dn) J s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0) A T =
+  have hsum : pieceSum42 (fx P s.dn) J s.bF s.NF s.SF s.σF s.cF s.lamF s.kF A T =
       ∑ j ∈ Finset.range J, f j := by
     unfold pieceSum42
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    simp only [frakM, frakE, ↓reduceIte, mul_zero, add_zero, hf]
+    rfl
   rw [hsum]
   have hbm_lt : fx P (iv.pm s).b < Real.log (A * T) := by
     refine lt_of_lt_of_le ?_ hL
     rw [← fz_natCast]; unfold fz; gcongr
   have htop_of : ∀ x : ℝ, x < Real.log (A * T) → Real.exp x < A * T := fun x hx ↦ by
     rw [← Real.exp_log hAT]; exact Real.exp_lt_exp.mpr hx
+  -- a piece `j ≤ m`, as a term of `Piece.term_le`
+  have hpiece : ∀ j, j < J → Real.exp (s.bF j) < A * T → ∀ {I X : ℝ}, 0 ≤ I →
+      Real.exp (constC (s.ps.getD j default).pr.N (fx P s.dn) (fx P (s.ps.getD j default).b) +
+        fx P (s.ps.getD j default).Sm) * I ≤ X →
+      (∫ t in Real.exp (s.bF j)..hi j,
+          (A ^ 2 - t ^ 2 / T ^ 2) / t * t ^ kappa (s.NF j) (fx P s.dn)) = I →
+      0 ≤ f j ∧ f j ≤ X + fx P (iv.tE s (s.ps.getD j default)) := by
+    intro j hjJ hbj I X hI0 hIX hIeq
+    obtain ⟨-, hok⟩ := PSet.piece_ok hs hjJ
+    have hδj := PSet.piece_δ hs hjJ
+    set pc := s.ps.getD j default with hpc
+    have key := Piece.term_le hok (hK pc (PSet.getD_mem hjJ)) hT hA2 hbj hI0 (X := X)
+      (by rw [hδj]; exact hIX)
+    rw [hδj] at key
+    have hfj : f j = Real.exp (constC pc.pr.N (fx P s.dn) (fx P pc.b)) * I *
+          frakM pc.pr.N (fx P s.dn) pc.k (fx P pc.S) (fx P pc.cn)
+            (if pc.k = 0 then 1 else fx P pc.lamn) +
+        (A ^ 2 - Real.exp (fx P pc.b) ^ 2 / T ^ 2) / Real.exp (fx P pc.b) *
+          ampA pc.pr.N (fx P s.dn) (Real.exp (fx P pc.b)) *
+          frakE pc.pr.N pc.k (fx P pc.S)
+            (if pc.k = 0 then max (modelSigma pc.pr.N (fx P s.dn)) 1 else fx P pc.sg)
+            (fx P pc.cn) (if pc.k = 0 then 1 else fx P pc.lamn) := by
+      rw [hf]; simp only
+      rw [ite_eq_left_of_eq_true _ _ (eq_true hbj), hIeq]
+      rfl
+    have htE : iv.tE s pc = if pc.k = 0 then 0 else
+        mulHi P (iv.A2 s) (expHi (pc.omArg + pc.lE)) := rfl
+    rw [hfj, htE]
+    exact key
   -- `j < m`
-  have h1 : ∀ j < iv.m, 0 ≤ f j ∧ f j ≤ fx P (iv.tNon s (s.ps.getD j default)) := by
+  have h1 : ∀ j < iv.m, 0 ≤ f j ∧
+      f j ≤ fx P (iv.tNon s (s.ps.getD j default)) + fx P (iv.tE s (s.ps.getD j default)) := by
     intro j hj
     have hjJ : j < J := by omega
     have hj1 : j + 1 < J := by omega
@@ -598,25 +639,19 @@ theorem pieceSum_le (h : iv.check s = true) (hs : s.ok = true) :
     have htop' : Real.exp (fx P pc.b') ≤ A * T := (htop_of _ (by linarith)).le
     have hbj : Real.exp (s.bF j) < A * T := htop_of _ (by
       unfold PSet.bF; have := fx_mono (P := P) hbb.le; linarith)
-    have hbF : s.bF j = fx P pc.b := rfl
-    have hNF : s.NF j = pc.pr.N := rfl
-    have hSF : s.SF j = fx P pc.S := rfl
     have key := Piece.nonTop_le hok hbb hA0 hT hA2 hlT htop'
     rw [hδj] at key
-    have hfj : f j = Real.exp (constC pc.pr.N (fx P s.dn) (fx P pc.b) + fx P pc.S) *
-        ∫ t in Real.exp (fx P pc.b)..Real.exp (fx P pc.b'),
-          (A ^ 2 - t ^ 2 / T ^ 2) / t * t ^ kappa pc.pr.N (fx P s.dn) := by
-      rw [hf]; simp only
-      rw [ite_eq_left_of_eq_true _ _ (eq_true hbj), ite_eq_left_of_eq_true _ _ (eq_true hj1), hbj1,
-        min_eq_left htop', hbF, hNF, hSF, Real.exp_add]; ring
-    rw [hfj]
-    exact ⟨mul_nonneg (Real.exp_pos _).le key.1, key.2⟩
+    refine hpiece j hjJ hbj key.1 key.2 ?_
+    simp only [hhi_def]
+    rw [ite_eq_left_of_eq_true _ _ (eq_true hj1), hbj1, min_eq_left htop']
+    rfl
   -- `j = m`
-  have h2 : 0 ≤ f iv.m ∧ f iv.m ≤ fx P (iv.tTop s) := by
+  have h2 : 0 ≤ f iv.m ∧ f iv.m ≤ fx P (iv.tTop s) + fx P (iv.tE s (iv.pm s)) := by
     obtain ⟨hdn, hok⟩ := PSet.piece_ok hs hmJ
     have hδm := PSet.piece_δ hs hmJ
     have hbj : Real.exp (s.bF iv.m) < A * T := htop_of _ hbm_lt
-    have hhi : (if iv.m + 1 < J then min (Real.exp (s.bF (iv.m + 1))) (A * T) else A * T) = A * T := by
+    have hhi : hi iv.m = A * T := by
+      simp only [hhi_def]
       split_ifs with hm1
       · refine min_eq_right ?_
         rcases hbm' with e | e
@@ -628,18 +663,9 @@ theorem pieceSum_le (h : iv.check s = true) (hs : s.ok = true) :
           refine hH.trans ?_
           rw [← fz_natCast]; exact fz_mono e
       · rfl
-    have hbF : s.bF iv.m = fx P (iv.pm s).b := rfl
-    have hNF : s.NF iv.m = (iv.pm s).pr.N := rfl
-    have hSF : s.SF iv.m = fx P (iv.pm s).S := rfl
     have key := Piece.top_le hok hA0 hT hA2 hL hH hbm htk
     rw [hδm] at key
-    have hfm : f iv.m = Real.exp (constC (iv.pm s).pr.N (fx P s.dn) (fx P (iv.pm s).b) +
-        fx P (iv.pm s).S) * ∫ t in Real.exp (fx P (iv.pm s).b)..A * T,
-          (A ^ 2 - t ^ 2 / T ^ 2) / t * t ^ kappa (iv.pm s).pr.N (fx P s.dn) := by
-      rw [hf]; simp only
-      rw [ite_eq_left_of_eq_true _ _ (eq_true hbj), hhi, hbF, hNF, hSF, Real.exp_add]; ring
-    rw [hfm]
-    exact ⟨mul_nonneg (Real.exp_pos _).le key.1, key.2⟩
+    exact hpiece iv.m hmJ hbj key.1 key.2 (by rw [hhi]; rfl)
   -- `j > m`
   have h3 : ∀ j, iv.m < j → j < J → f j = 0 := by
     intro j hj hjJ
@@ -665,23 +691,23 @@ theorem pieceSum_le (h : iv.check s = true) (hs : s.ok = true) :
     · exact (h3 j hjm hj).ge
   · refine (sum_le_split hmJ (fun j hj ↦ (h1 j hj).2) h2.2 h3).trans (le_of_eq ?_)
     unfold Iv.sig
-    rw [fx_add, fx_sumBelow]
+    rw [fx_add, fx_add, fx_sumBelow]
+    simp only [fx_add, Finset.sum_add_distrib]
+    ring
 
 /-- **`u_C ≤ uC`**, and `u_C ≥ 0`. -/
-theorem uC_le (h : iv.check s = true) (hs : s.ok = true) :
+theorem uC_le (h : iv.check s = true) (hs : s.ok = true) (hK : ∀ pc ∈ s.ps, pc.ModelOK) :
     let σ := 1 / 2 + fx P s.dn
     let T₁ := 8 * Real.exp (fx P iv.n1 / 2 - fx P iv.nl)
     0 ≤ Real.exp (fx P s.dn * fx P iv.n2) / π * (16.34 * Real.arsinh (Real.exp 2 / σ) +
         16.34 * Real.exp 2 * Real.sqrt (σ ^ 2 + Real.exp 2 ^ 2) / T₁ ^ 2 +
-        pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1)
-          (fun _ ↦ 0) (1 + σ / T₁) (8 * Real.exp (fx P iv.n2 / 2 - fx P iv.nl))) ∧
+        pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF (1 + σ / T₁) (8 * Real.exp (fx P iv.n2 / 2 - fx P iv.nl))) ∧
       Real.exp (fx P s.dn * fx P iv.n2) / π * (16.34 * Real.arsinh (Real.exp 2 / σ) +
         16.34 * Real.exp 2 * Real.sqrt (σ ^ 2 + Real.exp 2 ^ 2) / T₁ ^ 2 +
-        pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1)
-          (fun _ ↦ 0) (1 + σ / T₁) (8 * Real.exp (fx P iv.n2 / 2 - fx P iv.nl))) ≤
+        pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF (1 + σ / T₁) (8 * Real.exp (fx P iv.n2 / 2 - fx P iv.nl))) ≤
         fx P (iv.uC s) := by
   intro σ T₁
-  obtain ⟨hS0, hS⟩ := pieceSum_le h hs
+  obtain ⟨hS0, hS⟩ := pieceSum_le h hs hK
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h15, -⟩ := check_spec h
   obtain ⟨hdn0, hdn, -, -, -, -, hrr, hla⟩ := PSet.ok_spec hs
   obtain ⟨-, -, hT10⟩ := T1_facts h
@@ -746,8 +772,7 @@ theorem uC_le (h : iv.check s = true) (hs : s.ok = true) :
       _ ≤ _ := le_mulHi (by positivity) (by positivity) a2 (hiT.trans h20)
   have hV : 16.34 * Real.arsinh (Real.exp 2 / σ) +
       16.34 * Real.exp 2 * Real.sqrt (σ ^ 2 + Real.exp 2 ^ 2) / T₁ ^ 2 +
-      pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1)
-        (fun _ ↦ 0) (1 + σ / T₁) (8 * Real.exp (fx P iv.n2 / 2 - fx P iv.nl)) ≤
+      pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF (1 + σ / T₁) (8 * Real.exp (fx P iv.n2 / 2 - fx P iv.nl)) ≤
       fx P (s.ash + iv.sig s) := by
     have a1 : 16.34 * Real.arsinh (Real.exp 2 / σ) ≤ fx P (mulHi P z0 s.la.toNat) :=
       le_mulHi (by norm_num) hash0 z0_ge (hash.trans (fz_le_fx_toNat _))
@@ -756,8 +781,7 @@ theorem uC_le (h : iv.check s = true) (hs : s.ok = true) :
     linarith
   have hV0 : 0 ≤ 16.34 * Real.arsinh (Real.exp 2 / σ) +
       16.34 * Real.exp 2 * Real.sqrt (σ ^ 2 + Real.exp 2 ^ 2) / T₁ ^ 2 +
-      pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1)
-        (fun _ ↦ 0) (1 + σ / T₁) (8 * Real.exp (fx P iv.n2 / 2 - fx P iv.nl)) := by
+      pieceSum42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF (1 + σ / T₁) (8 * Real.exp (fx P iv.n2 / 2 - fx P iv.nl)) := by
     have : 0 ≤ 16.34 * Real.exp 2 * Real.sqrt (σ ^ 2 + Real.exp 2 ^ 2) / T₁ ^ 2 := by positivity
     have : 0 ≤ 16.34 * Real.arsinh (Real.exp 2 / σ) := by positivity
     linarith
@@ -774,7 +798,8 @@ theorem uC_le (h : iv.check s = true) (hs : s.ok = true) :
 
 /-- **`G ≤ c L₁/log L₁`**: the argument of the logarithm in `G` (Lemma 4.4) is positive and at most
 `exp(c L₁/log L₁)`. -/
-theorem G_le (h : iv.check s = true) (hs : s.ok = true) {c : ℝ} (hc : fx P iv.cn ≤ c) :
+theorem G_le (h : iv.check s = true) (hs : s.ok = true) (hK : ∀ pc ∈ s.ps, pc.ModelOK) {c : ℝ}
+    (hc : fx P iv.cn ≤ c) :
     let L₁ := fx P iv.n1
     let L₂ := fx P iv.n2
     let l := fx P iv.nl
@@ -786,12 +811,12 @@ theorem G_le (h : iv.check s = true) (hs : s.ok = true) {c : ℝ} (hc : fx P iv.
       Real.exp (-(L₁ / 2)) * delta41 (Real.exp L₁) σ T₁ T₂ (s.NF iv.j0) (s.SF iv.j0) +
       Real.exp (δ * L₂) / π * (16.34 * Real.arsinh (Real.exp 2 / σ) +
         16.34 * Real.exp 2 * Real.sqrt (σ ^ 2 + Real.exp 2 ^ 2) / T₁ ^ 2 +
-        pieceSum42 δ s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0)
+        pieceSum42 δ s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF
           (1 + σ / T₁) T₂)) ≤ c * (L₁ / Real.log L₁) := by
   intro L₁ L₂ l δ σ T₁ T₂
   obtain ⟨hA0, hA⟩ := uA_le h
   obtain ⟨hB0, hB⟩ := uB_le h hs
-  obtain ⟨hC0, hC⟩ := uC_le h hs
+  obtain ⟨hC0, hC⟩ := uC_le h hs hK
   obtain ⟨-, -, -, h4, -, -, -, -, -, h10, -, -, -, -, -, -, -, -, -, h20⟩ := check_spec h
   have hL : 3 ≤ L₁ := by have := fx_mono (P := P) h4; rwa [fx_nat_mul_one] at this
   have hlogL : 0 < Real.log L₁ := Real.log_pos (by linarith)
@@ -803,13 +828,13 @@ theorem G_le (h : iv.check s = true) (hs : s.ok = true) {c : ℝ} (hc : fx P iv.
       Real.exp (-(L₁ / 2)) * delta41 (Real.exp L₁) σ T₁ T₂ (s.NF iv.j0) (s.SF iv.j0) +
       Real.exp (δ * L₂) / π * (16.34 * Real.arsinh (Real.exp 2 / σ) +
         16.34 * Real.exp 2 * Real.sqrt (σ ^ 2 + Real.exp 2 ^ 2) / T₁ ^ 2 +
-        pieceSum42 δ s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0)
+        pieceSum42 δ s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF
           (1 + σ / T₁) T₂) with hU
   have hδL : δ * L₂ = fx P s.dn * fx P iv.n2 := rfl
   have hU0 : 0 < U := by
     have : 0 ≤ Real.exp (δ * L₂) / π * (16.34 * Real.arsinh (Real.exp 2 / σ) +
         16.34 * Real.exp 2 * Real.sqrt (σ ^ 2 + Real.exp 2 ^ 2) / T₁ ^ 2 +
-        pieceSum42 δ s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0)
+        pieceSum42 δ s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF
           (1 + σ / T₁) T₂) := hC0
     have : 0 ≤ Real.exp (-(L₁ / 2)) * delta41 (Real.exp L₁) σ T₁ T₂ (s.NF iv.j0) (s.SF iv.j0) := hB0
     have : 0 < Real.exp l / 6 * (1 + eta41 L₁ T₁) := hA0
@@ -819,7 +844,7 @@ theorem G_le (h : iv.check s = true) (hs : s.ok = true) {c : ℝ} (hc : fx P iv.
         fx P (iv.uB s) := hB
     have hC' : Real.exp (δ * L₂) / π * (16.34 * Real.arsinh (Real.exp 2 / σ) +
         16.34 * Real.exp 2 * Real.sqrt (σ ^ 2 + Real.exp 2 ^ 2) / T₁ ^ 2 +
-        pieceSum42 δ s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0)
+        pieceSum42 δ s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF
           (1 + σ / T₁) T₂) ≤ fx P (iv.uC s) := hC
     have hA' : Real.exp l / 6 * (1 + eta41 L₁ T₁) ≤ fx P iv.uA := hA
     unfold Iv.U
@@ -863,6 +888,7 @@ variable {s : PSet} {iv : Iv}
 for the hypothesis on `σ̃`). -/
 theorem mertens_le (hG : lemma_4_4) (hσ : lemma_3_4_i) (hRH : RiemannHypothesis)
     (hs : s.ok = true) (hS : ∀ pc ∈ s.ps, ∀ θ, modelX pc.pr.N pc.pr.δ θ ≤ fx P pc.S)
+    (hK : ∀ pc ∈ s.ps, pc.ModelOK)
     (h : iv.check s = true) {c : ℝ} (hc : fx P iv.cn ≤ c) (hc0 : 0 ≤ c)
     {x : ℝ} (hx1 : fx P iv.n1 ≤ Real.log x) (hx2 : Real.log x ≤ fx P iv.n2) :
     |mertens x| ≤ bound c x := by
@@ -871,8 +897,7 @@ theorem mertens_le (hG : lemma_4_4) (hσ : lemma_3_4_i) (hRH : RiemannHypothesis
   obtain ⟨-, -, hT10⟩ := T1_facts h
   have hL : 3 ≤ fx P iv.n1 := by have := fx_mono (P := P) h4; rwa [fx_nat_mul_one] at this
   have he3 : Real.exp 1 < 3 := (Real.exp_one_lt_d9).trans (by norm_num)
-  have hadm : Admissible42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF (fun _ ↦ 0) (fun _ ↦ 1)
-      (fun _ ↦ 0) := by
+  have hadm : Admissible42 (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF s.cF s.lamF s.kF := by
     refine ⟨fx_pos hdn0, ?_, hJ, ?_, fun j hj ↦ fx_lt_fx (PSet.b_lt hs hj), fun j hj ↦ ?_⟩
     · have := fx_mono (P := P) hdn; refine this.trans (le_of_eq ?_); unfold fx; norm_num
     · have e : s.ps.getD 0 default = s.ps.headD default := by cases s.ps <;> rfl
@@ -881,24 +906,46 @@ theorem mertens_le (hG : lemma_4_4) (hσ : lemma_3_4_i) (hRH : RiemannHypothesis
       have hpr := (Piece.ok_spec hok).1
       have hN := Pair.one_lt_N hpr
       have hδj := PSet.piece_δ hs hj
-      refine ⟨hN, fun θ ↦ ?_, lt_max_of_lt_right one_pos, fun μ ↦ ?_, le_rfl, one_pos,
-        fun hk ↦ absurd hk (by norm_num)⟩
+      have hKj := hK _ (PSet.getD_mem hj)
+      refine ⟨hN, fun θ ↦ ?_, ?_, fun μ ↦ ?_, fx_nonneg _ _, ?_, fun hk ↦ ?_⟩
       · have := hS _ (PSet.getD_mem hj) θ
         rw [hδj] at this; exact this
+      · unfold PSet.σF
+        split_ifs with hk
+        · exact lt_max_of_lt_right one_pos
+        · obtain ⟨-, -, hsg, -⟩ := Piece.mOk_spec hok hk
+          exact fx_pos (Nat.pos_of_ne_zero fun h0 ↦ by rw [h0] at hsg; simp [mulLo] at hsg)
       · have h1 := (hσ (s.NF j) (fx P s.dn) hN (fx_pos hdn0)).2 μ
         refine h1.trans (Real.exp_le_exp.mpr ?_)
         have h0 : 0 ≤ modelSigma (s.NF j) (fx P s.dn) :=
           Finset.sum_nonneg fun _ _ ↦ Real.sqrt_nonneg _
-        have h2 : modelSigma (s.NF j) (fx P s.dn) ^ 2 ≤ s.σF j ^ 2 :=
-          pow_le_pow_left₀ h0 (le_max_left _ _) 2
+        have hle : modelSigma (s.NF j) (fx P s.dn) ≤ s.σF j := by
+          unfold PSet.σF
+          split_ifs with hk
+          · exact le_max_left _ _
+          · have := (hKj hk).2.2.2.2
+            unfold PSet.NF
+            rw [← hδj]; exact this
+        have h2 : modelSigma (s.NF j) (fx P s.dn) ^ 2 ≤ s.σF j ^ 2 := pow_le_pow_left₀ h0 hle 2
         have := sq_nonneg μ
-        unfold PSet.σF at h2 ⊢
         nlinarith
+      · unfold PSet.lamF
+        split_ifs with hk
+        · exact one_pos
+        · exact fx_pos (Piece.mOk_spec hok hk).1
+      · have hk' : (s.ps.getD j default).k ≠ 0 := by unfold PSet.kF at hk; omega
+        obtain ⟨-, hkh, -⟩ := Piece.mOk_spec hok hk'
+        have hκ := Piece.kappa_mem hok
+        unfold PSet.NF
+        rw [← hδj]
+        have : fx P (s.ps.getD j default).kh < 1 := by
+          have := fx_lt_fx hkh; rwa [fx_one] at this
+        linarith [hκ.2.1]
   have hG' := hG hRH (fx P iv.n1) (fx P iv.n2) (fx P s.dn) s.ps.length s.bF s.NF s.SF s.σF
-    (fun _ ↦ 0) (fun _ ↦ 1) (fun _ ↦ 0) iv.j0 (fx P iv.nl) (by linarith) (fx_lt_fx h3) hadm hj0
+    s.cF s.lamF s.kF iv.j0 (fx P iv.nl) (by linarith) (fx_lt_fx h3) hadm hj0
     hT10
   have key := (hG' x hx1 hx2).1
-  have hGle := G_le h hs hc
+  have hGle := G_le h hs hK hc
   unfold bound
   refine key.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (Real.sqrt_nonneg _))
   refine le_trans hGle ?_
@@ -930,18 +977,31 @@ lemma cover : ∀ (L : List (PSet × Iv)) (y : ℝ), chainOkL L = true → L ≠
         (fun p hp ↦ h2 p (by simpa [List.getLast?_cons_cons] using hp))
       exact ⟨p, List.mem_cons_of_mem _ hp, hp1, hp2⟩
 
+lemma opt_all {α : Type*} {f : α → Bool} {o : Option α} (h : o.all f = true) :
+    ∀ a ∈ o, f a = true := by
+  cases o <;> simp_all
+
+/-- If every piece of every set of `L` has `k = 0`, the hypothesis `ModelOK` of `chain_bound` holds
+(trivially). -/
+lemma modelOK_of_kZero {L : List (PSet × Iv)} (h : L.all (fun p ↦ p.1.ps.all (·.k == 0)) = true) :
+    ∀ p ∈ L, ∀ pc ∈ p.1.ps, pc.ModelOK := by
+  intro p hp pc hpc hk
+  have := List.all_eq_true.mp (List.all_eq_true.mp h p hp) pc hpc
+  exact absurd (beq_iff_eq.mp this) hk
+
 /-- **The bound on a chain.** If every interval of a chain passes its check (with sets that pass
-theirs and bounds `S ≥ max X`), with constants `cn ≤ c`, then (1.4) holds with `c` for
-`L₁ ≤ log x ≤ L₂` of the chain. -/
+theirs, bounds `S ≥ max X`, and the model bounds of the pieces with `k_j ≥ 1`), with constants
+`cn ≤ c`, then (1.4) holds with `c` for `L₁ ≤ log x ≤ L₂` of the chain. -/
 theorem chain_bound (hG : lemma_4_4) (hσ : lemma_3_4_i) (hRH : RiemannHypothesis)
     (L : List (PSet × Iv)) (hL : ∀ p ∈ L, p.1.ok = true ∧
       (∀ pc ∈ p.1.ps, ∀ θ, modelX pc.pr.N pc.pr.δ θ ≤ fx P pc.S) ∧ p.2.check p.1 = true)
+    (hK : ∀ p ∈ L, ∀ pc ∈ p.1.ps, pc.ModelOK)
     (hch : chainOkL L = true) (hne : L ≠ []) {c : ℝ} (hc0 : 0 ≤ c)
     (hc : ∀ p ∈ L, fx P p.2.cn ≤ c) {x : ℝ}
     (h1 : ∀ p ∈ L.head?, fx P p.2.n1 ≤ Real.log x) (h2 : ∀ p ∈ L.getLast?, Real.log x ≤ fx P p.2.n2) :
     |mertens x| ≤ bound c x := by
   obtain ⟨p, hp, hp1, hp2⟩ := cover L (Real.log x) hch hne h1 h2
   obtain ⟨hs, hS, hiv⟩ := hL p hp
-  exact Iv.mertens_le hG hσ hRH hs hS hiv (hc p hp) hc0 hp1 hp2
+  exact Iv.mertens_le hG hσ hRH hs hS (hK p hp) hiv (hc p hp) hc0 hp1 hp2
 
 end MertensNote.GBound

@@ -33,10 +33,6 @@ namespace MertensNote
 
 open MertensNote.GBound MertensNote.GBound.Data MertensNote.Fixed MertensNote.SBound
 
-lemma opt_all {α : Type*} {f : α → Bool} {o : Option α} (h : o.all f = true) :
-    ∀ a ∈ o, f a = true := by
-  cases o <;> simp_all
-
 /-- **Table 2, last column, up to `10^1260`**, from `ZetaHadamard.v1` and
 `WeilExplicitFormula.v1`. -/
 theorem pointwise_low_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilExplicitFormula) :
@@ -66,17 +62,20 @@ theorem pointwise_low_of (hE2 : Inputs.ZetaPartialFractions) (hE3 : Inputs.WeilE
   have hc80 : fx P c80 ≤ 0.8 := by unfold fx c80; norm_num
   refine ⟨fun x hx1 hx2 ↦ ?_, fun x hx1 hx2 ↦ ?_, fun x hx1 hx2 ↦ ?_⟩
   · have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx1
-    refine chain_bound hG hσ hRH allIvs allIvs_spec allIvs_chain allIvs_ne (by norm_num)
+    refine chain_bound hG hσ hRH allIvs allIvs_spec (modelOK_of_kZero (by decide +kernel))
+      allIvs_chain allIvs_ne (by norm_num)
       (fun p hp ↦ (fx_mono (by simpa using List.all_eq_true.mp allIvs_c p hp)).trans hc95)
       (fun p hp ↦ lower 16 _ x hx1 (by simpa using opt_all allIvs_head p hp))
       (fun p hp ↦ upper _ x hx0 hx2 (by simpa using opt_all allIvs_last p hp))
   · have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx1
-    refine chain_bound hG hσ hRH from1 from1_spec from1_chain from1_ne (by norm_num)
+    refine chain_bound hG hσ hRH from1 from1_spec (modelOK_of_kZero (by decide +kernel))
+      from1_chain from1_ne (by norm_num)
       (fun p hp ↦ (fx_mono (by simpa using List.all_eq_true.mp from1_c p hp)).trans hc85)
       (fun p hp ↦ lower 93 _ x hx1 (by simpa using opt_all from1_head p hp))
       (fun p hp ↦ upper _ x hx0 hx2 (by simpa using opt_all from1_last p hp))
   · have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx1
-    refine chain_bound hG hσ hRH from2 from2_spec from2_chain from2_ne (by norm_num)
+    refine chain_bound hG hσ hRH from2 from2_spec (modelOK_of_kZero (by decide +kernel))
+      from2_chain from2_ne (by norm_num)
       (fun p hp ↦ (fx_mono (by simpa using List.all_eq_true.mp from2_c p hp)).trans hc80)
       (fun p hp ↦ lower 188 _ x hx1 (by simpa using opt_all from2_head p hp))
       (fun p hp ↦ upper _ x hx0 hx2 (by simpa using opt_all from2_last p hp))

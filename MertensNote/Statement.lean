@@ -62,4 +62,16 @@ def pointwise_low : Prop :=
     (∀ x : ℝ, 10 ^ 93 ≤ x → x ≤ 10 ^ 1260 → |mertens x| ≤ bound 0.85 x) ∧
     (∀ x : ℝ, 10 ^ 188 ≤ x → x ≤ 10 ^ 1260 → |mertens x| ≤ bound 0.8 x)
 
+/-- **Theorem 1.1, (1.4), up to `10^219`** (sets 0–5 of the note's certificate, §4.2). Under RH, the six
+clauses of `theorem_1_1` hold for `x ≤ 10^219`: `c = 0.93` from `10^12`, `0.85` from `10^16`, `0.8`
+from `10^19`, `0.7` from `10^28`, `0.6` from `10^42` and `0.5` from `10^73`. -/
+def theorem_1_1_low : Prop :=
+  RiemannHypothesis →
+    (∀ x : ℝ, 10 ^ 12 ≤ x → x ≤ 10 ^ 219 → |mertens x| ≤ bound 0.93 x) ∧
+    (∀ x : ℝ, 10 ^ 16 ≤ x → x ≤ 10 ^ 219 → |mertens x| ≤ bound 0.85 x) ∧
+    (∀ x : ℝ, 10 ^ 19 ≤ x → x ≤ 10 ^ 219 → |mertens x| ≤ bound 0.8 x) ∧
+    (∀ x : ℝ, 10 ^ 28 ≤ x → x ≤ 10 ^ 219 → |mertens x| ≤ bound 0.7 x) ∧
+    (∀ x : ℝ, 10 ^ 42 ≤ x → x ≤ 10 ^ 219 → |mertens x| ≤ bound 0.6 x) ∧
+    (∀ x : ℝ, 10 ^ 73 ≤ x → x ≤ 10 ^ 219 → |mertens x| ≤ bound 0.5 x)
+
 end MertensNote

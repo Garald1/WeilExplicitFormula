@@ -9,8 +9,9 @@ import MertensNote.Numerics.GBound
 # Soundness of the check of `G`: constants and pieces
 
 What the computations of `GBound.lean` bound: the constants (`π`, `log 2`, `e`, …), and, for a
-piece that passes `Piece.ok`, `κ`, `R(e^b)`, `C_j + S_j`, `M_σ`, and the factors of the integrals
-`F_j` (`Piece.nonTop_le`, `Piece.top_le`).
+piece that passes `Piece.ok`, `κ`, `R(e^b)`, `C_j + Sm` (`Sm = S_j` if `k_j = 0`), `M_σ`, and the
+factors of the integrals `F_j` (`Piece.nonTop_le`, `Piece.top_le`). The pieces with `k_j ≥ 1` are in
+`GSoundK.lean`.
 -/
 
 namespace MertensNote.GBound
@@ -168,10 +169,11 @@ lemma ok_spec (h : pc.ok = true) :
       rsqOk (2 * one) pc.r2 = true ∧ 0 < mulLo P pc.pr.lam (one - pc.pr.uh) ∧
       0 < mulLo P pc.pr.lam pc.pr.lam ∧ 0 < mulLo P pc.kl (pc.kl + 2 * one) ∧
       (expHi (-(pc.b : ℤ)) + 1) / 2 ≤ l2pilo.toNat ∧ 0 < pc.b ∧ pc.chi ≤ 2 ^ (P + nsq) ∧
-      pc.msArg ≤ 2 ^ (P + nsq) ∧ mulHi P pc.kh pc.b' ≤ 2 ^ (P + nsq) := by
+      pc.msArg ≤ 2 ^ (P + nsq) ∧ mulHi P pc.kh pc.b' ≤ 2 ^ (P + nsq) ∧ pc.mOk = true := by
   simp only [ok, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, h14⟩, h15⟩ := h
-  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, h14⟩, h15⟩,
+    h16⟩ := h
+  exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩
 
 /-- `κ ∈ [kl, kh]`, `κ > 0`. -/
 lemma kappa_mem (h : pc.ok = true) :
@@ -328,9 +330,9 @@ theorem R_le (h : pc.ok = true) {b r : ℕ} (hr : rsqOk b r = true) :
   rw [fx_add, fx_mul_nat, Nat.cast_ofNat]
   linarith
 
-/-- **`C_j + S_j ≤ chi`.** -/
+/-- **`C_j + Sm ≤ chi`** (`Sm = S_j` when `k_j = 0`; in general `𝔐_j ≤ e^{Sm}`). -/
 theorem C_le (h : pc.ok = true) :
-    constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.S ≤ fz pc.chi := by
+    constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.Sm ≤ fz pc.chi := by
   obtain ⟨-, -, -, -, -, h6, -, -, -, -, h11, -⟩ := ok_spec h
   have hκ := kappa_mem h
   have hR := R_le h h6
@@ -359,13 +361,13 @@ theorem C_le (h : pc.ok = true) :
           kappa pc.pr.N pc.pr.δ * (-fx P pc.vneg) := mul_le_mul_of_nonneg_left hv hκ.2.2.le
       _ ≤ fx P pc.kl * (-fx P pc.vneg) := mul_le_mul_of_nonpos_right hκ.1 (by linarith)
       _ = _ := by ring
-  unfold chi
-  rw [fz_sub, fz_add, fz_natCast, fz_natCast, fz_natCast]
+  unfold chi cArg
+  rw [fz_add, fz_sub, fz_natCast, fz_natCast, fz_natCast]
   linarith
 
-/-- **`e^{C_j + S_j} ≤ ec`.** -/
+/-- **`e^{C_j + Sm} ≤ ec`.** -/
 theorem ec_ge (h : pc.ok = true) :
-    Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.S) ≤ fx P pc.ec :=
+    Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.Sm) ≤ fx P pc.ec :=
   (Real.exp_le_exp.mpr (C_le h)).trans (expHi_spec (ok_spec h).2.2.2.2.2.2.2.2.2.2.2.2.1)
 
 /-- **`M_σ ≤ ms`.** -/
@@ -492,11 +494,11 @@ theorem nonTop_le (h : pc.ok = true) (hbb : pc.b < pc.b') {A T : ℝ} {A2 : ℕ}
     (htop : Real.exp (fx P pc.b') ≤ A * T) :
     0 ≤ (∫ t in Real.exp (fx P pc.b)..Real.exp (fx P pc.b'),
         (A ^ 2 - t ^ 2 / T ^ 2) / t * t ^ kappa pc.pr.N pc.pr.δ) ∧
-      Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.S) *
+      Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.Sm) *
           (∫ t in Real.exp (fx P pc.b)..Real.exp (fx P pc.b'),
             (A ^ 2 - t ^ 2 / T ^ 2) / t * t ^ kappa pc.pr.N pc.pr.δ) ≤
         fx P (mulHi P A2 pc.px - mulLo P (expLo (-2 * (lTH - pc.b'))) pc.py) := by
-  obtain ⟨-, -, -, -, hkl, -, -, -, -, -, -, -, -, -, h15⟩ := ok_spec h
+  obtain ⟨-, -, -, -, hkl, -, -, -, -, -, -, -, -, -, h15, -⟩ := ok_spec h
   have hκ := kappa_mem h
   set κ := kappa pc.pr.N pc.pr.δ with hκdef
   have hb : fx P pc.b ≤ fx P pc.b' := fx_mono hbb.le
@@ -564,13 +566,13 @@ theorem nonTop_le (h : pc.ok = true) (hbb : pc.b < pc.b') {A T : ℝ} {A2 : ℕ}
     have h2 : fx P (expLo (-2 * (lTH - pc.b'))) * fx P pc.yl ≤ Z * Y :=
       mul_le_mul hzl hYl hY0 (Real.exp_pos _).le
     linarith
-  have hM : Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.S) *
+  have hM : Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.Sm) *
       Real.exp (κ * fx P pc.b') ≤ fx P pc.Mh :=
     le_mulHi (Real.exp_pos _).le (Real.exp_pos _).le hE hek
   have hpx : fx P pc.Mh * fx P pc.xh ≤ fx P pc.px := le_mulHi (fx_nonneg _ _) (fx_nonneg _ _) le_rfl le_rfl
   have hpy : fx P pc.py ≤ fx P pc.Mh * fx P pc.yl := mulLo_le le_rfl le_rfl
-  calc Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.S) * (Real.exp (κ * fx P pc.b') * β)
-        = Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.S) *
+  calc Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.Sm) * (Real.exp (κ * fx P pc.b') * β)
+        = Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.Sm) *
             Real.exp (κ * fx P pc.b') * β := by ring
     _ ≤ fx P pc.Mh * β := mul_le_mul_of_nonneg_right hM hβ0
     _ ≤ fx P pc.Mh * (fx P A2 * fx P pc.xh - fx P (expLo (-2 * (lTH - pc.b'))) * fx P pc.yl) :=
@@ -594,7 +596,7 @@ theorem top_le (h : pc.ok = true) {A T : ℝ} {A2 : ℕ} {ltH ltL : ℤ}
     (htk : mulHi P pc.kh ltH.toNat ≤ 2 ^ (P + nsq)) :
     0 ≤ (∫ t in Real.exp (fx P pc.b)..A * T,
         (A ^ 2 - t ^ 2 / T ^ 2) / t * t ^ kappa pc.pr.N pc.pr.δ) ∧
-      Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.S) *
+      Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.Sm) *
           (∫ t in Real.exp (fx P pc.b)..A * T,
             (A ^ 2 - t ^ 2 / T ^ 2) / t * t ^ kappa pc.pr.N pc.pr.δ) ≤
         fx P (mulHi P (mulHi P pc.ec A2) (mulHi P (expHi (mulHi P pc.kh ltH.toNat))
@@ -678,8 +680,8 @@ theorem top_le (h : pc.ok = true) {A T : ℝ} {A2 : ℕ} {ltH ltL : ℤ}
     rw [fx_add] at a5
     linarith
   have hE := ec_ge h
-  calc Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.S) * (A ^ 2 * Real.exp (κ * L) * β)
-        = (Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.S) * A ^ 2) *
+  calc Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.Sm) * (A ^ 2 * Real.exp (κ * L) * β)
+        = (Real.exp (constC pc.pr.N pc.pr.δ (fx P pc.b) + fx P pc.Sm) * A ^ 2) *
             (Real.exp (κ * L) * β) := by ring
     _ ≤ (fx P pc.ec * fx P A2) * (fx P (expHi (mulHi P pc.kh ltH.toNat)) *
           fx P (pc.d2 + mulHi P (expHi (-(mulLo P (pc.kl + 2 * one) (ltL - pc.b).toNat : ℤ)))
