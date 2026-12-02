@@ -416,8 +416,21 @@ The other model quantities of these pairs are elementary: with `u = N^{-δ}` and
 `J_{1/2} ≤ √(J₀J₁)` (`Numerics/ModelBounds.lean`, from the closed forms of `Proofs/WeightJ.lean`).
 `Numerics/SData/Model.lean` checks fixed-point bounds for `w` for the 27 pairs.
 
+With these `S` in place of the certificate's `S*` (and its other model claims), the note's checker
+`check_cert.py` passes on sets 0–3: worst `c` = `0.949948`, `0.849844`, `0.799847`, `0.771237`
+against `0.95`, `0.85`, `0.8`, `0.8`.
+
 Still to do for `pointwise_low` (`Statement.lean`): `G` on the 229 intervals, and the assembly from
-`lemma_4_4_of`.
+`lemma_4_4_of`. The plan: on each interval, check `∑_i exp(λ_i - Λ) ≤ 1`, where `Λ` is a lower bound
+for `c L₁/log L₁` and `λ_i` an upper bound for the logarithm of the `i`-th term of the sum inside
+`G` (Lemma 4.4): `(e^l/6)(1 + η₁)`; the three terms of `e^{-L₁/2}Δ`; `e^{δL₂}Z₀ arsinh(t₀/σ)/π`;
+`e^{δL₂}Z₀t₀√(σ² + t₀²)/(πT₁²)`; and, for each piece, `e^{δL₂ + C_j + S_j} F_j/π`, with `F_j`
+bounded by `Proofs/PieceIntegral.lean` (`F_j ≤ Ā²(e^{κ b_{j+1}} - e^{κ b_j})/κ`, or
+`F_j ≤ 2Ā^{κ+2}T̄^κ/(κ(κ + 2))` for the piece that reaches `ĀT̄`). Logarithms of products are sums;
+the few logarithms needed (`log 2`, `log 3`, `log π`, `log L₁`, …) are checked through `exp`, as for
+the bounds `S`. None of the terms is negligible at the margin: near `x = 10^16`, the second term of
+`e^{-L₁/2}Δ` is about `4·10^-4` of the total, which is the order of the room left in `G`.
+`σ̃_j` (which does not enter `G` when `k_j = 0`) comes from Lemma 3.4 (i).
 
 ## 5. Order of work
 
