@@ -80,6 +80,11 @@ import MertensNote.AveragedLow
 import MertensNote.Numerics.DecData.Chains
 import MertensNote.DecadesStatement
 import MertensNote.Decades
+import MertensNote.Numerics.PairL
+import MertensNote.Numerics.GBoundL
+import MertensNote.Numerics.GSoundL
+import MertensNote.Numerics.GSoundLK
+import MertensNote.Numerics.GIntervalL
 
 /-!
 # The Mertens note: statements
