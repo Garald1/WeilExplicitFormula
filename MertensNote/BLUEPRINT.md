@@ -459,6 +459,36 @@ pointwise_low` (standard axioms only): (1.4) with `c = 0.95` for `10^16 ≤ x �
 The worst `c` of the Lean bounds are `0.949953`, `0.849843`, `0.799847`, `0.771238`, against `0.95`,
 `0.85`, `0.8`, `0.8` (the note's checker: `0.949948`, `0.849844`, `0.799847`, `0.771237`).
 
+**Done (2 December): `G(λ)` for the small certificate, sets 0–5.** For each of the 71 pairs
+`(N, δ)` of sets 0–5 (`2.75 ≤ log N ≤ 14.75`) and each `λ` that the certificate uses with it
+(`±1`, `±λ_j`), `GCert.G_fin` gives `G(λ) ≤ GFin` (standard axioms only). The logarithms of these
+bounds exceed the certificate's `log G` by at most `1.33·10^-4` (at `log N = 14.75`); the checks of
+the rows with `k_j ≥ 1` are still to be redone with them. The parts:
+- `Proofs/Trapezoid.lean`: for a trigonometric polynomial `Y` of degree `< n/K`, the mean of
+  `e^{λY}` over the circle is at most the mean of the Taylor polynomial `P_K(λY)` over `n` nodes
+  plus `2X^{K+1}/(K+1)!`, `X ≥ |λY|` (`mean_exp_le`); the error of evaluating at nearby points
+  (`|cos ja - cos jb| ≤ j²|cos a - cos b|`).
+- `Numerics/SIv.lean`, `Numerics/MGF.lean`: `g_p(λ) = E e^{λY_p}` for the primes `p < min(N, 1000)`,
+  with `n = 2^k` nodes (`k ≤ 11`). The cosines at the nodes come from a rotation in integer interval
+  arithmetic (Chebyshev's recursion in the index blows up the intervals); `Y_p` is evaluated at the
+  rational points `x_i` of these intervals, exactly, with Chebyshev polynomials. The moments
+  `∑_i Y_p(x_i)^m` serve every `λ`. The kernel's `ℤ` arithmetic is slow, so signs and magnitudes are
+  kept apart, on `ℕ` (`gM_leS`).
+- `Numerics/GModel.lean`: `G(λ) = ∏_p g_p(λ)` (independence), the primes `p ≥ 1000` being left to
+  Lemma 3.4 (i) (`GCert.G_le`).
+- `Numerics/GTail.lean`: the factor `exp((λ²/2)(∑_j √v_j)²)` for `p ≥ 1000`: `v_1` by the chord bound
+  for the convex `f²` on bins of ratio about `1.02`, `v_2` prime by prime (`TailCert.tail_le`,
+  `GCert.G_fin`).
+- `Numerics/SegSieve.lean`, `Numerics/Swar.lean`: the primes of a bin `(A, A + W]` from a segmented
+  sieve that marks multiples of the primes up to `√(A + W)` only, then counted and summed by the
+  population count "in a register": `log₂ W` rounds of operations on whole numbers, which the kernel
+  does with GMP (`binCS_eq`). `Sieve.primeMask M` runs out of memory above `M ≈ 1.5·10^6` (the kernel
+  keeps every intermediate, `√M` numbers of `M` bits), and testing the bits one at a time costs the
+  kernel about 18 KB per bit.
+- `Numerics/GMData/`, `Numerics/GTData/`: the data, written by `scripts/gen_gmodel.py` from
+  `cert_small.json` (`scripts/mgf_ref.py` transcribes the Lean functions in Python). About 22
+  minutes of kernel time for `GMData` (at most 5.2 GB) and 7 for `GTData` (4.5 GB).
+
 ## 5. Order of work
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
@@ -483,7 +513,10 @@ The worst `c` of the Lean bounds are `0.949953`, `0.849843`, `0.799847`, `0.7712
   3. Prop. 2.2 (done from (2.6)) and (2.6) (done, from `WeilExplicitFormula.v1`, (2.4), A1, A2, B1).
   4. Prop. 3.3 (done), Lemma 2.4 (done), Lemma 2.5 (done), Lemma 4.1 (done), Lemma 4.2 (done),
      Prop. 4.3 (done).
-  5. The numerics and the assembly (§4): `pointwise_low` (2 December).
+  5. The numerics and the assembly (§4): `pointwise_low` (2 December); `G(λ)` for sets 0–5 of the
+     small certificate (2 December). Next for Theorem 1.1 up to `e^{504}` (sets 0–5): `S` for the 71
+     pairs (with the second harmonic of the primes `1000 ≤ p < √N`), `σ̃`, the other model
+     quantities, and the check of `G` on the intervals, with `𝔐_j` and `𝔈_j` for `k_j ≥ 1`.
 - **Laptop (later):** Task 8. `ZetaZeroLocations.v1` is no longer needed here (2.10).
 
 ## 6. Decisions for Harald
