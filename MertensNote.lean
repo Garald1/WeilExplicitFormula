@@ -96,6 +96,14 @@ import MertensNote.Numerics.ModelLM
 import MertensNote.Numerics.ModelLData.M14
 import MertensNote.Numerics.AvLData.Chain
 import MertensNote.AveragedHigh
+import MertensNote.Numerics.PrimeTable.Table
+import MertensNote.Numerics.TabChecks
+import MertensNote.Numerics.STab
+import MertensNote.Numerics.TabData.T6_6
+import MertensNote.Numerics.ModelLData.MM07s
+import MertensNote.Numerics.AvData6.Set6
+import MertensNote.Numerics.AvLData78.Chain
+import MertensNote.TheoremOneOne
 
 /-!
 # The Mertens note: statements

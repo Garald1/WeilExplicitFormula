@@ -132,20 +132,21 @@ theorem prodQ_le (hσ : lemma_3_4_i) (hRS : Inputs.PsiBoundRS62) (c : BigCert)
 
 /-! ### One prime, by moments -/
 
-/-- The enclosures `[aL_j, a_j]` of the coefficients `a_{p^j}`, `j = 1, …, h`: the lower bounds of
+/-- The enclosures `[aL_j, a_j]` of the first `H` coefficients `a_{p^j}`: the lower bounds of
 `PrimeCert.aL`, the upper bounds of `bounds`. -/
-def encs (pr : Pair) (sp : SP) : List (ℕ × ℕ) :=
-  (List.range sp.pc.h).map fun i ↦ (sp.pc.aL pr (i + 1), ((bounds pr sp).getD i (0, 0)).1)
+def encs (pr : Pair) (sp : SP) (H : ℕ) : List (ℕ × ℕ) :=
+  (List.range H).map fun i ↦ (sp.pc.aL pr (i + 1), ((bounds pr sp).getD i (0, 0)).1)
 
-lemma encs_length (pr : Pair) (sp : SP) : (encs pr sp).length = sp.pc.h := by
+lemma encs_length (pr : Pair) (sp : SP) (H : ℕ) : (encs pr sp H).length = H := by
   rw [encs, List.length_map, List.length_range]
 
 lemma encs_mem {pr : Pair} (hpr : pr.okL = true) {sp : SP} (hp : sp.pc.p.Prime)
-    (h : okP pr sp = true) (hJ : sp.cs.length = sp.pc.h) :
-    CoeffMem (encs pr sp) (fun j ↦ coeffA pr.N pr.δ (sp.pc.p ^ j)) := by
+    (h : okP pr sp = true) {H : ℕ} (hH : H ≤ sp.cs.length) :
+    CoeffMem (encs pr sp H) (fun j ↦ coeffA pr.N pr.δ (sp.pc.p ^ j)) := by
+  have hJh := (okP_spec h).2.2.2.2.2.1
   intro i hi
   rw [encs_length] at hi
-  have hget : (encs pr sp).getD i (0, 0) =
+  have hget : (encs pr sp H).getD i (0, 0) =
       (sp.pc.aL pr (i + 1), ((bounds pr sp).getD i (0, 0)).1) := by
     unfold encs
     rw [List.getD_eq_getElem _ _ (by rw [List.length_map, List.length_range]; exact hi),
@@ -155,9 +156,14 @@ lemma encs_mem {pr : Pair} (hpr : pr.okL = true) {sp : SP} (hp : sp.pc.p.Prime)
   have := (bounds_le hpr hp h (j := i + 1) (by omega) (by omega)).1
   rwa [Nat.add_sub_cancel] at this
 
-/-- A certificate for `g_p(λ)`, `λ ∈ lams`, by moments (as `MGF.GPrime`): the degree `K`, the number
-`2^k` of nodes and the bounds `Bs`. -/
+/-- `∑_{H ≤ i < h} a_{i+1}`: the harmonics left out of the moments. -/
+def tailA (pr : Pair) (sp : SP) (H : ℕ) : ℕ :=
+  ((List.range (sp.pc.h - H)).map fun i ↦ ((bounds pr sp).getD (H + i) (0, 0)).1).sum
+
+/-- A certificate for `g_p(λ)`, `λ ∈ lams`, by the moments of the first `H` harmonics (as
+`MGF.GPrime`): the degree `K`, the number `2^k` of nodes and the bounds `Bs`. -/
 structure GPrimeL where
+  H : ℕ
   K : ℕ
   k : ℕ
   Bs : List ℤ
@@ -167,35 +173,90 @@ structure GPrimeL where
 and `nodeDs[k-2]` their widths, as in `MGF.GPrime.ok`. -/
 def GPrimeL.ok (pr : Pair) (sp : SP) (lams : List ℤ) (nodeXs : List (List SN)) (nodeDs : List ℕ)
     (g : GPrimeL) : Bool :=
-  sp.cs.length == sp.pc.h && g.Bs.length == lams.length && 2 ≤ g.k && g.k - 2 < nodeXs.length &&
-    gOkS (encs pr sp) g.K g.k (nodeDs.getD (g.k - 2) 0) (nodeXs.getD (g.k - 2) []) (lams.zip g.Bs)
+  g.H ≤ sp.cs.length && g.Bs.length == lams.length && 2 ≤ g.k && g.k - 2 < nodeXs.length &&
+    gOkS (encs pr sp g.H) g.K g.k (nodeDs.getD (g.k - 2) 0) (nodeXs.getD (g.k - 2) [])
+      (lams.zip g.Bs)
 
-/-- **`g_p(λ)` for one prime, by moments.** -/
+/-- **`g_p(λ)` for one prime, by moments**, with the factor `e^{|λ| ∑_{j > H} a_j}` for the
+harmonics left out. -/
 theorem GPrimeL.g_le {pr : Pair} (hpr : pr.okL = true) {lams : List ℤ} {tab svs : List (ℕ × ℕ)}
     {nodeXs : List (List SN)} {nodeDs : List ℕ} (htab : tabOk tab = true)
     (hhead : tab.headD (0, 0) = (0, 0)) (hN : NodesOk tab svs nodeXs nodeDs) {sp : SP}
     (hsp : okP pr sp = true) (hp : sp.pc.p.Prime) {g : GPrimeL}
     (hg : g.ok pr sp lams nodeXs nodeDs = true) {t : ℕ} (ht : t < lams.length) :
     ∫ x, Real.exp (fz (lams.getD t 0) * modelY pr.N pr.δ sp.pc.p x)
-        ∂(volume[|Set.Ioc (0 : ℝ) (2 * π)]) ≤ fz (g.Bs.getD t 0) := by
+        ∂(volume[|Set.Ioc (0 : ℝ) (2 * π)]) ≤
+      fz (g.Bs.getD t 0) * Real.exp (|fz (lams.getD t 0)| * fx P (tailA pr sp g.H)) := by
   simp only [GPrimeL.ok, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hg
-  obtain ⟨⟨⟨⟨hJ, hlen⟩, hk2⟩, hkl⟩, hgok⟩ := hg
+  obtain ⟨⟨⟨⟨hH, hlen⟩, hk2⟩, hkl⟩, hgok⟩ := hg
+  have hJh := (okP_spec hsp).2.2.2.2.2.1
+  have hHh : g.H ≤ sp.pc.h := hH.trans hJh
   have hnode := hN (g.k - 2) hkl
   rw [show g.k - 2 + 2 = g.k by omega] at hnode
-  have hb := encs_mem hpr hp hsp hJ
-  have hY : ∀ θ, modelY pr.N pr.δ sp.pc.p θ =
-      Yb (fun j ↦ coeffA pr.N pr.δ (sp.pc.p ^ j)) (encs pr sp).length θ := by
+  set b : ℕ → ℝ := fun j ↦ coeffA pr.N pr.δ (sp.pc.p ^ j) with hbdef
+  have hb := encs_mem hpr hp hsp hH
+  set lam := fz (lams.getD t 0) with hlam
+  have hN1 := Pair.one_lt_N_L hpr
+  have hδ := Pair.δ_pos_L hpr
+  have hb0 : ∀ i < sp.pc.h, 0 ≤ b (i + 1) := fun i hi ↦
+    coeffA_nonneg hN1 hδ (pow_facts hsp (j := i + 1) (by omega) (by omega)).2.2.1
+  -- `Y = Y_H + R`, `|R| ≤ ∑_{j > H} a_j`
+  set R : ℝ → ℝ := fun θ ↦ -∑ i ∈ Finset.Ico g.H sp.pc.h, b (i + 1) * Real.cos ((i + 1 : ℕ) * θ)
+    with hRdef
+  have hY : ∀ θ, modelY pr.N pr.δ sp.pc.p θ = Yb b (encs pr sp g.H).length θ + R θ := by
     intro θ
-    rw [modelY, powersBelow_eq hsp, Yb, encs_length,
-      sum_Icc_eq_sum_range (fun j ↦ coeffA pr.N pr.δ (sp.pc.p ^ j) * Real.cos (j * θ))]
-  simp only [hY]
+    rw [modelY, powersBelow_eq hsp, encs_length,
+      sum_Icc_eq_sum_range (fun j ↦ coeffA pr.N pr.δ (sp.pc.p ^ j) * Real.cos (j * θ)),
+      ← Finset.sum_range_add_sum_Ico _ hHh, Yb, hRdef]
+    push_cast
+    ring
+  have hR : ∀ θ, |R θ| ≤ fx P (tailA pr sp g.H) := by
+    intro θ
+    rw [hRdef, abs_neg]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    rw [tailA, fx_list_sum, List.map_map, list_sum_range, Finset.sum_Ico_eq_sum_range]
+    refine Finset.sum_le_sum fun i hi ↦ ?_
+    rw [Finset.mem_range] at hi
+    simp only [Function.comp]
+    rw [abs_mul, abs_of_nonneg (hb0 _ (by omega))]
+    refine (mul_le_of_le_one_right (hb0 _ (by omega)) (Real.abs_cos_le_one _)).trans ?_
+    have := (bounds_le hpr hp hsp (j := g.H + i + 1) (by omega) (by omega)).1
+    rwa [Nat.add_sub_cancel] at this
+  -- the integrals
   rw [integral_uniform]
+  have hπ := Real.pi_pos
+  have hc1 : Continuous fun θ ↦ Real.exp (lam * modelY pr.N pr.δ sp.pc.p θ) := by
+    have := continuous_modelY pr.N pr.δ sp.pc.p
+    fun_prop
+  have hc2 : Continuous fun θ ↦ Real.exp (lam * Yb b (encs pr sp g.H).length θ) := by
+    have := Yb_continuous b (encs pr sp g.H).length
+    fun_prop
+  have hle : ∫ θ in (0 : ℝ)..2 * π, Real.exp (lam * modelY pr.N pr.δ sp.pc.p θ) ≤
+      ∫ θ in (0 : ℝ)..2 * π, Real.exp (lam * Yb b (encs pr sp g.H).length θ) *
+        Real.exp (|lam| * fx P (tailA pr sp g.H)) := by
+    refine intervalIntegral.integral_mono_on (by positivity) (hc1.intervalIntegrable _ _)
+      ((hc2.mul continuous_const).intervalIntegrable _ _) fun θ _ ↦ ?_
+    rw [hY, mul_add, Real.exp_add]
+    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (Real.exp_pos _).le
+    calc lam * R θ ≤ |lam * R θ| := le_abs_self _
+      _ = |lam| * |R θ| := abs_mul _ _
+      _ ≤ |lam| * fx P (tailA pr sp g.H) := mul_le_mul_of_nonneg_left (hR θ) (abs_nonneg _)
+  rw [intervalIntegral.integral_mul_const] at hle
   have hmem : (lams.getD t 0, g.Bs.getD t 0) ∈ lams.zip g.Bs := by
     have htz : t < (lams.zip g.Bs).length := by simp [List.length_zip]; omega
     have := List.getElem_mem htz
     rw [List.getElem_zip] at this
     rwa [List.getD_eq_getElem _ _ ht, List.getD_eq_getElem _ _ (by omega)]
-  exact gM_leS htab hhead hnode hgok hb hmem
+  have hm := gM_leS htab hhead hnode hgok hb hmem
+  have he := Real.exp_pos (|lam| * fx P (tailA pr sp g.H))
+  calc 1 / (2 * π) * ∫ θ in (0 : ℝ)..2 * π, Real.exp (lam * modelY pr.N pr.δ sp.pc.p θ)
+      ≤ 1 / (2 * π) * ((∫ θ in (0 : ℝ)..2 * π, Real.exp (lam * Yb b (encs pr sp g.H).length θ)) *
+          Real.exp (|lam| * fx P (tailA pr sp g.H))) :=
+        mul_le_mul_of_nonneg_left hle (by positivity)
+    _ = (1 / (2 * π) * ∫ θ in (0 : ℝ)..2 * π, Real.exp (lam * Yb b (encs pr sp g.H).length θ)) *
+          Real.exp (|lam| * fx P (tailA pr sp g.H)) := by ring
+    _ ≤ fz (g.Bs.getD t 0) * Real.exp (|lam| * fx P (tailA pr sp g.H)) :=
+        mul_le_mul_of_nonneg_right hm he.le
 
 /-! ### The product over the primes below `1000` -/
 
@@ -205,15 +266,16 @@ def prodM (t : ℕ) : List (SP × Option GPrimeL) → ℕ
   | (_, some g) :: rest => mulHi P (g.Bs.getD t 0).toNat (prodM t rest)
   | (_, none) :: rest => prodM t rest
 
-/-- `∑ supH` over the other primes. -/
+/-- `∑ supH` over the other primes, and the harmonics left out of the moments. -/
 def supM (pr : Pair) : List (SP × Option GPrimeL) → ℕ
   | [] => 0
-  | (_, some _) :: rest => supM pr rest
+  | (sp, some g) :: rest => tailA pr sp g.H + supM pr rest
   | (sp, none) :: rest => supH pr sp + supM pr rest
 
 lemma prodM_le {pr : Pair} {t : ℕ} {lam : ℝ} {F : SP → ℝ} :
     ∀ L : List (SP × Option GPrimeL), (∀ q ∈ L, 0 ≤ F q.1 ∧
-      (∀ g, q.2 = some g → F q.1 ≤ fz (g.Bs.getD t 0)) ∧
+      (∀ g, q.2 = some g →
+        F q.1 ≤ fz (g.Bs.getD t 0) * Real.exp (|lam| * fx P (tailA pr q.1 g.H))) ∧
       (q.2 = none → F q.1 ≤ Real.exp (|lam| * fx P (supH pr q.1)))) →
       (L.map fun q ↦ F q.1).prod ≤ fx P (prodM t L) * Real.exp (|lam| * fx P (supM pr L))
   | [], _ => by simp [prodM, supM, fx]
@@ -225,16 +287,22 @@ lemma prodM_le {pr : Pair} {t : ℕ} {lam : ℝ} {F : SP → ℝ} :
       List.prod_nonneg fun x hx ↦ by
         obtain ⟨q, hq', rfl⟩ := List.mem_map.mp hx
         exact (hall q (List.mem_cons_of_mem _ hq')).1
-    have h1 : F sp ≤ fx P (g.Bs.getD t 0).toNat := (hq.2.1 g rfl).trans (fz_le_fx_toNat' _)
+    rw [fx_add, mul_add, Real.exp_add]
+    have het := Real.exp_pos (|lam| * fx P (tailA pr sp g.H))
+    have h1 : F sp ≤ fx P (g.Bs.getD t 0).toNat * Real.exp (|lam| * fx P (tailA pr sp g.H)) :=
+      (hq.2.1 g rfl).trans (mul_le_mul_of_nonneg_right (fz_le_fx_toNat' _) het.le)
     have he := Real.exp_pos (|lam| * fx P (supM pr rest))
     calc F sp * (rest.map fun q ↦ F q.1).prod
-        ≤ fx P (g.Bs.getD t 0).toNat * (fx P (prodM t rest) * Real.exp (|lam| * fx P (supM pr rest))) :=
-          mul_le_mul h1 ih h0 (fx_nonneg _ _)
-      _ = fx P (g.Bs.getD t 0).toNat * fx P (prodM t rest) * Real.exp (|lam| * fx P (supM pr rest)) := by
+        ≤ (fx P (g.Bs.getD t 0).toNat * Real.exp (|lam| * fx P (tailA pr sp g.H))) *
+            (fx P (prodM t rest) * Real.exp (|lam| * fx P (supM pr rest))) :=
+          mul_le_mul h1 ih h0 (mul_nonneg (fx_nonneg _ _) het.le)
+      _ = fx P (g.Bs.getD t 0).toNat * fx P (prodM t rest) *
+            (Real.exp (|lam| * fx P (tailA pr sp g.H)) * Real.exp (|lam| * fx P (supM pr rest))) := by
           ring
       _ ≤ fx P (mulHi P (g.Bs.getD t 0).toNat (prodM t rest)) *
-            Real.exp (|lam| * fx P (supM pr rest)) :=
-          mul_le_mul_of_nonneg_right (le_mulHi (fx_nonneg _ _) (fx_nonneg _ _) le_rfl le_rfl) he.le
+            (Real.exp (|lam| * fx P (tailA pr sp g.H)) * Real.exp (|lam| * fx P (supM pr rest))) :=
+          mul_le_mul_of_nonneg_right (le_mulHi (fx_nonneg _ _) (fx_nonneg _ _) le_rfl le_rfl)
+            (by positivity)
   | (sp, none) :: rest, hall => by
     rw [List.map_cons, List.prod_cons, prodM, supM, fx_add, mul_add, Real.exp_add]
     have hq := hall (sp, none) (List.mem_cons_self ..)

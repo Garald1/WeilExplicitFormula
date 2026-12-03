@@ -617,6 +617,44 @@ primes below `1000` by moments (as `MGF.GPrime`) where `|λ| ∑_j a_j ≤ 25` a
 with it (and the certificate's `S` for the four pairs with `log N < 21`), the note's checker gives
 `0.499875` on set 7 and `0.499323` on set 8 (2 December).
 
+**Done (3 December): Theorem 1.1, (1.4) (`theorem_1_1`).** `MertensNote/TheoremOneOne.lean` proves
+`theorem_1_1_of (hE1 : Inputs.PsiBoundRS62) (hE2 : Inputs.ZetaPartialFractions)
+(hE3 : Inputs.WeilExplicitFormula) : theorem_1_1` (standard axioms only). Below `10^219` it is
+`theorem_1_1_low`; beyond, (1.4) with `c = 1/2` (`mertens_half_of`), which gives the six clauses
+because `bound c x` increases with `c` (`bound_mono`): set 6 for `log x` from `504.266…` (just below
+`219 log 10`) to `1512.79…` (`mertens_set_6_of`), sets 7 and 8 to `15127984.06…`
+(`mertens_sets_7_8_of`), sets 9–14 to `10^40` (`mertens_sets_9_14_of`), and Proposition 4.3 beyond
+(`bound_half_of_proposition_4_3`). The parts for sets 6–8:
+- `Numerics/TabChecks.lean`: the bins of `CertM`, `SigCert` and `TailCert` from the table of primes
+  (`PrimeTable/`, 502 bins up to `2·10^7`): `tabHas` looks a bin up, and the sieve runs only for a bin
+  that is not in the table (the last one). The table gives the value of the sieve's expression
+  (`binCS_of_tabHas`), so the new checks imply the old ones (`check_of_checkT`) and the soundness
+  theorems apply unchanged.
+- `Numerics/STab.lean`: `CertT`, `S ≥ max X` for `1000 < N ≤ 10^9`, as `CertM` with the bins up to
+  `min(N, 2·10^7)` from the table and the points `p²` checked in chunks; for `N > 2·10^7`, the primes
+  beyond `Y = 2·10^7` as in the note, by Lemma 3.4 (iii) with `θ` from `Y` (`tail_le`): the integral by
+  chords of `s ↦ I(e^s)` (`SRS.walk_sound`), and `θ(Y)` from below by the logarithms of the primes below
+  `1000` and, for each bin `(A, B]`, its number of primes times a lower bound for `log A`
+  (`binTheta_le`).
+- `Numerics/TabData/` (`scripts/gen_tab.py`): `S` for the 7 pairs of set 6 and the 4 pairs of set 7
+  with `log N < 21` (`S6_j`, `S7_j`); `σ̃` (`Sig6_j`), `G(λ)` for the primes below `1000` (`G6_j`,
+  `GCert`) and the primes `p ≥ 1000` in `G(λ)` (`T6_j`, `TailCert`) for set 6. The `S` are below the
+  certificate's `S*` by `2·10^-5` to `3.2·10^-4` (relatively), except the two with `N > 2·10^7`, above it
+  by `1.5·10^-4` and `1.6·10^-4`. About 28 minutes to build, at most 5.9 GB of memory (for `σ̃` and
+  `G` of the largest pair of set 6, `log N = 16.75`).
+- `Numerics/AvData6/Set6.lean` (`scripts/gen_avg6.py`): set 6 with the checker of sets 0–5
+  (`GBound`): worst `c = 0.499716`. With the checker of sets 9–14 (`GBoundL`) set 6 fails, even with the
+  certificate's own model values (`0.500289`).
+- `Numerics/ModelLData/MM07.lean`, `MM08.lean`, `MM07s.lean` (`scripts/gen_modelm.py`): `G(±1)`,
+  `G(±λ_j)` and `σ̃` for the 17 pairs of sets 7 and 8, through `ModelLM.GItemM`: for each prime below
+  `1000`, moments on its first `H` harmonics where they are feasible, with `e^{|λ| ∑_{j > H} a_j}` for
+  the others; `e^{|λ| ∑_j a_j}` otherwise. The checks of the moments are split among kernel calls by an
+  estimate of the kernel's memory. For the four pairs of set 7 with `log N < 21` the bounds for
+  `I(p^j)` are computed for every `j ≤ h` (with Lemma 3.4 (ii) beyond `p^j ≤ 10^6`, set 7 fails, at
+  `0.500008`). About 35 minutes to build, at most 5.6 GB.
+- `Numerics/AvLData78/` (`scripts/gen_avgl78.py`): sets 7 and 8 with `GBoundL`: worst `c = 0.499874`
+  and `0.499323`.
+
 ## 5. Order of work
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
@@ -644,11 +682,8 @@ with it (and the certificate's `S` for the four pairs with `log N < 21`), the no
   5. The numerics and the assembly (§4): `pointwise_low` (2 December); `G(λ)` for sets 0–5 of the
      small certificate (2 December); `S` and `σ̃` for them (2 December); Theorem 1.1 up to `10^219`
      (`theorem_1_1_low`, 2 December); (1.4) decade by decade up to `10^50` (`theorem_1_1_decades`,
-     2 December); sets 9–14 (`mertens_sets_9_14_of`, 2 December). Next: sets 6–8, then the assembly
-     with Proposition 4.3. For
-     sets 6–14, precise values of `G(λ)` are needed only for the primes `p < 1000` with
-     `|λ| max |Y_p| ≤ 20`; with the bound `e^{λ max Y_p}` for the others, the note's checker gives the same
-     worst `c` there to six digits (checked on 2 December).
+     2 December); sets 9–14 (`mertens_sets_9_14_of`, 2 December); sets 6–8 and Theorem 1.1, (1.4)
+     (`theorem_1_1_of`, 3 December). (1.5) is Proposition 4.3 (`proposition_4_3_of`).
 - **Laptop (later):** Task 8. `ZetaZeroLocations.v1` is no longer needed here (2.10).
 
 ## 6. Decisions for Harald
