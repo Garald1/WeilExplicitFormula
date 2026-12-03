@@ -586,6 +586,37 @@ of it the imports). These `S` exceed the same bound computed in floating point (
 `c` on sets 7–14 as with the certificate's values, except set 7: `0.499871` instead of `0.499823`. For the four pairs of set 7 with `log N < 21` and the seven of set 6 this
 bound is too weak, and they need the prime-by-prime bounds of `SBound`/`SMid`.
 
+**Done (2 December): (1.4) with `c = 1/2` for `15127984.06… ≤ log x ≤ 10^40` (sets 9–14).**
+`MertensNote/AveragedHigh.lean` proves `mertens_sets_9_14_of (hE1 hE2 hE3) (hRH)`: under RH,
+`|M(x)| ≤ √x exp((1/2) log x/log log x)` for `log x` from the start of set 9 (`15127984.06…`) to
+`10^40`, from E1 (RS62), E2 and E3, with the standard axioms only. The model bounds for the 76 pairs
+of sets 9–14:
+- `Numerics/SmallL.lean`, the primes `p < 1000` (pairs checked by `Pair.okL`): `p^h < N ≤ p^{h+1}`,
+  and bounds for `a_{p^j}` and `a_{p^j}² p^{j/2}`, `j ≤ h`, through bounds `cs_j ≥ I(p^j)` (checked by
+  `Ihi`) for `j ≤ J0` (`p^j ≤ 10^6`), and through Lemma 3.4 (ii), `a_{p^j} ≤ 1/((1 - u)² j p^{j/2})`,
+  beyond (`bounds_le`). They are computed along the lists, so that the kernel does each `j` once.
+- `Proofs/BigPrimes.lean`, `Numerics/BigL.lean`, the primes `p ≥ 1000`: Lemma 3.4 (iii) (θ version)
+  from `Y ∈ [997, 1009)`, `θ(Y) ≥ ∑_{p<1000} ll_p`, for `log y · I(y^j)² y^{-β}`, `β = j` (`v_j`) and
+  `β = j/2` (`W_j`): for `j = 1` with chords of `s ↦ I(e^s)²` (convex for `s ≤ log N`), the steps
+  shrinking near `log N`, where `I(e^s)²` vanishes to second order; for `j ≥ 2` with `I(y^j) ≤ I(Y^j)`
+  and closed forms (`BigCert.sound`).
+- `Numerics/ModelL.lean`: `SigL` (`σ̃ ≤ ∑_j t_j`, `W_j ≤ t_j²`), `GItem` (`G(λ) ≤ e^{lg}`: the primes
+  `p < P1` by `e^{|λ| ∑_j a_j}`, the others by Lemma 3.4 (i)), `pair_sound`.
+- `Numerics/ModelLData/`: the certificates (`scripts/gen_modell.py`), about 40 minutes to build with
+  a peak of 5 GB of memory (`set_option Elab.async false`: one kernel check at a time).
+- `Numerics/AvLData/`: the 77 pieces (`GBoundL.PieceL`), the 6 sets and the 723 intervals of sets
+  9–14, chained up to `L₂ ≥ 10^40` (`scripts/gen_avgl.py`), about 3 minutes.
+Against the certificate's values: `σ̃` is larger by `0.06%` to `1.1%`; `G(±1)`, with every prime in
+Lemma 3.4 (i), by `59%` to `78%`; `G(±λ_j)`, with every prime below `1000` bounded by
+`e^{|λ| ∑_j a_j}`, by `1.3%` to `5.4%` (`14.5%` for `log N = 31.5`). The pair `log N = 173` belongs to
+sets 13 and 14; its piece in set 14 uses the `λ_j` of set 13 (`6311232968.09…` instead of
+`2541728024549.5…`), which the checks allow. The worst `c` of each set is the certificate's to six
+digits (`0.499733`, `0.499686`, `0.499838`, `0.499714`, `0.499781`, `0.499457`). For sets 7 and 8 the bound
+`e^{|λ| ∑_j a_j}` for `p = 2` is too weak: `Numerics/ModelLM.lean` (`GItemM`) bounds `g_p(λ)` for the
+primes below `1000` by moments (as `MGF.GPrime`) where `|λ| ∑_j a_j ≤ 25` and `2^{12}` nodes suffice;
+with it (and the certificate's `S` for the four pairs with `log N < 21`), the note's checker gives
+`0.499875` on set 7 and `0.499323` on set 8 (2 December).
+
 ## 5. Order of work
 
 - **Library chat:** A1–C2 (`MertensNote/TASK_classical_inputs.md`).
@@ -613,7 +644,8 @@ bound is too weak, and they need the prime-by-prime bounds of `SBound`/`SMid`.
   5. The numerics and the assembly (§4): `pointwise_low` (2 December); `G(λ)` for sets 0–5 of the
      small certificate (2 December); `S` and `σ̃` for them (2 December); Theorem 1.1 up to `10^219`
      (`theorem_1_1_low`, 2 December); (1.4) decade by decade up to `10^50` (`theorem_1_1_decades`,
-     2 December). Next: sets 6–14 (up to `log x = 10^40`), then the assembly with Proposition 4.3. For
+     2 December); sets 9–14 (`mertens_sets_9_14_of`, 2 December). Next: sets 6–8, then the assembly
+     with Proposition 4.3. For
      sets 6–14, precise values of `G(λ)` are needed only for the primes `p < 1000` with
      `|λ| max |Y_p| ≤ 20`; with the bound `e^{λ max Y_p}` for the others, the note's checker gives the same
      worst `c` there to six digits (checked on 2 December).
