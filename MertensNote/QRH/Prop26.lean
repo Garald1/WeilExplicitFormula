@@ -485,11 +485,17 @@ lemma tendsto_prime_error_Q {N δ : ℝ} (hN : 1 < N) (hδ : 0 < δ) :
 
 /-! ## Proposition 2.6 -/
 
-/-- **Proposition 2.6**, from `ZetaHadamard.v1` (E2) and `WeilExplicitFormula.v1` (E3). -/
-theorem proof_proposition_2_6 (hE2 : Inputs.ZetaPartialFractions)
-    (hE3 : Inputs.WeilExplicitFormula) : proposition_2_6 := by
-  intro hQ N δ hN hδ t ht
-  have ht0 : 0 < t := lt_of_lt_of_le (Real.exp_pos 2) ht
+/-- Proposition 2.6 for every `t > 0`: the proof does not use `t ≥ t₀`. -/
+def proposition_2_6_pos : Prop :=
+  QuasiRH (7 / 8) → ∀ N δ : ℝ, 1 < N → 0 < δ → ∀ t : ℝ, 0 < t →
+    Real.log (1 / ‖riemannZeta (7 / 8 + δ + t * I)‖) ≤
+      kappaQ N δ * Real.log ((t + 1 / 2) / (2 * π)) + remainderRQ N δ t + dirichletXQ N δ t
+
+/-- **Proposition 2.6** for `t > 0`, from `ZetaHadamard.v1` (E2) and `WeilExplicitFormula.v1`
+(E3). -/
+theorem proof_proposition_2_6_pos (hE2 : Inputs.ZetaPartialFractions)
+    (hE3 : Inputs.WeilExplicitFormula) : proposition_2_6_pos := by
+  intro hQ N δ hN hδ t ht0
   set ℓ := (t + 1 / 2) / (2 * π) with hℓ
   set E : ℝ → ℝ := fun δ' ↦
     ∑ n ∈ Finset.range ⌈N⌉₊, |coeffAQ N δ n - coeffAQfin N δ δ' n| with hE
@@ -560,6 +566,12 @@ theorem proof_proposition_2_6 (hE2 : Inputs.ZetaPartialFractions)
   have := ge_of_tendsto (tendsto_const_nhds.add htend)
     ((eventually_gt_atTop (max δ 1)).mono hbound)
   simpa using this
+
+/-- **Proposition 2.6**, from `ZetaHadamard.v1` (E2) and `WeilExplicitFormula.v1` (E3). -/
+theorem proof_proposition_2_6 (hE2 : Inputs.ZetaPartialFractions)
+    (hE3 : Inputs.WeilExplicitFormula) : proposition_2_6 :=
+  fun hQ N δ hN hδ t ht ↦ proof_proposition_2_6_pos hE2 hE3 hQ N δ hN hδ t
+    (lt_of_lt_of_le (Real.exp_pos 2) ht)
 
 end QRH
 

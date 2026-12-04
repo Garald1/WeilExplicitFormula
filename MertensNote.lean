@@ -105,6 +105,7 @@ import MertensNote.Numerics.AvData6.Set6
 import MertensNote.Numerics.AvLData78.Chain
 import MertensNote.TheoremOneOne
 import MertensNote.QRH.Prop26
+import MertensNote.QRH.NewmanQ
 
 /-!
 # The Mertens note: statements

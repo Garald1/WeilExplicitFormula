@@ -90,4 +90,25 @@ def lemma_2_5_qrh : Prop :=
   QuasiRH (7 / 8) → ∀ σ t : ℝ, 7 / 8 < σ → σ ≤ 1 → |t| ≤ Real.exp 2 → (σ < 1 ∨ t ≠ 0) →
     1 / ‖riemannZeta (σ + t * I)‖ ≤ 16.34
 
+/-- **Lemma 4.1 under QRH(7/8)** (the note: Lemma 4.1 "(for 7/8 < σ ≤ 1)" holds under QRH(7/8),
+"with σ = 7/8 + δ and with a*_n, κ*, R* in place of a_n, κ, R"). Here `7/8 < σ < 1`, `δ = σ - 7/8`,
+and `S ≥ X*(t)` for all real `t`; the other quantities are those of `lemma_4_1`. -/
+def lemma_4_1_qrh : Prop :=
+  QuasiRH (7 / 8) → ∀ x σ T N S : ℝ, Real.exp 1 ≤ x → 7 / 8 < σ → σ < 1 →
+    Real.exp 10 ≤ T → 1 < N → (∀ t : ℝ, dirichletXQ N (σ - 7 / 8) t ≤ S) →
+    let L := Real.log x
+    let δ := σ - 7 / 8
+    let t₀ := Real.exp 2
+    let Z₀ : ℝ := 16.34
+    let c₁ := 1 + 1 / L
+    let κ := kappaQ N δ
+    let η := c₁ * L * Real.log (2 * T / c₁) / (π * T)
+    let K' := 2 * c₁ * (c₁ - σ) / (π * Real.sqrt (1 - c₁ ^ 2 / T ^ 2))
+    let Mσ := max Z₀ ((1 + 1 / (2 * t₀)) ^ κ * Real.exp (remainderRQ N δ t₀ + S))
+    let Δ := 32 / (3 * π) + Real.exp 1 * (σ ^ 2 + K') * ((1 + L) * x / T ^ 2) +
+      K' / T ^ 2 * ((T + 2 * π) / (2 * π)) ^ κ * max (Mσ * x ^ σ) (Real.exp 1 * c₁ * L * x)
+    |mertens x| ≤ 4 * x / (3 * T) * (1 + η) + Δ +
+      x ^ σ / π * (Z₀ * Real.arsinh (t₀ / σ) + Z₀ * t₀ * Real.sqrt (σ ^ 2 + t₀ ^ 2) / T ^ 2 +
+        ∫ t in t₀..T + σ, ((T + σ) ^ 2 - t ^ 2) / (T ^ 2 * t) / ‖riemannZeta (σ + t * I)‖)
+
 end MertensNote
