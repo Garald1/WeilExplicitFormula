@@ -49,9 +49,12 @@ def theorem_1_2 : Prop :=
     (∀ x : ℝ, (10 : ℝ) ^ (10 ^ 4 : ℕ) ≤ x → |mertens x| ≤ boundQ 0.05 x)
 
 /-- **Theorem 1.2**, second part. Under QRH(7/8), for `log x ≥ 10^10`,
-`|M(x)| ≤ (x^{7/8}/5) exp((V/8) · log x / (log log x - log 3000))`. -/
+`|M(x)| ≤ (x^{7/8}/5) exp((V/8) · log x / (log log x - log 3000))`.
+
+The hypothesis `0 < x` is needed: Lean's `Real.log` is `log |x|`, and for `x < 0` the value of
+`x ^ (7/8 : ℝ)` is `|x|^{7/8} cos(7π/8) < 0` (while `M(x) = 0`). -/
 def theorem_1_2_tail : Prop :=
-  QuasiRH (7 / 8) → ∀ x : ℝ, 10 ^ 10 ≤ Real.log x →
+  QuasiRH (7 / 8) → ∀ x : ℝ, 0 < x → 10 ^ 10 ≤ Real.log x →
     |mertens x| ≤ x ^ (7 / 8 : ℝ) / 5 *
       Real.exp (constV / 8 * (Real.log x / (Real.log (Real.log x) - Real.log 3000)))
 
