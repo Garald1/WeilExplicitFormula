@@ -108,6 +108,7 @@ import MertensNote.QRH.Prop26
 import MertensNote.QRH.NewmanQ
 import MertensNote.QRH.DischargeQ
 import MertensNote.QRH.TailQ
+import MertensNote.QRH.TheoremOneTwo
 
 /-!
 # The Mertens note: statements

@@ -693,3 +693,40 @@ because `bound c x` increases with `c` (`bound_mono`): set 6 for `log x` from `5
 2. The family name and source of the IEANTN node. This depends on whether the note becomes a paper
    or an appendix to Chirre–Helfgott. The Lean work does not depend on it.
 3. Numerics: in Lean, starting with the certificate without averaging (Harald, 1 December; §4).
+
+## 7. Theorem 1.2 (QRH(7/8))
+
+Added 4–5 December 2026, at Harald's request ("if QRH(7/8), then …"). The statements are in
+`QRH/Statement.lean` (`QuasiRH`, `theorem_1_2`, `theorem_1_2_tail`, `proposition_2_6`,
+`lemma_2_5_qrh`, `lemma_4_1_qrh`) and `QRH/ModelQ.lean` (the model with the coefficients `a*_n`,
+and Lemmas 3.2, 3.4 (i), Prop. 3.3, (4.2), Lemma 4.4 under QRH(7/8)). The proofs:
+`theorem_1_2_of hE1 hE2 hE3` (`QRH/TheoremOneTwo.lean`) and `theorem_1_2_tail_of hE1 hE2 hE3`
+(`QRH/TailQ.lean`), with the same E1–E3 as Theorem 1.1.
+
+- **Prop. 2.6** (`QRH/Prop26.lean`, with `Majorant`, `Strip`, `Sech`, `SechSqrt`, `Conv`, `Identity`,
+  `Explicit`, `Zeros`). Step (iii) uses `w̃(z) + w̃(z + 3i/4) = w_δ(z + 3i/8) + w_δ̄(z + 3i/8)`
+  (`wfunQ_add_shift`) and `Re w̃(t - i/4) ≥ 0`: half of the note's term, and neither `t ≥ t₀` nor
+  the integrals of `|S_η(v + i/2)|` are needed. The note (5 December) now gives this argument.
+- **Lemma 2.5** (`Lemma25Q`), **Lemma 4.1** (`NewmanQ`, `ThreeLinesQ`), **§3–4** (`MeanValueQ`,
+  `Lemma34Q`, `AveragingQ`, `Bound42Q`, `Lemma44Q`, `DischargeQ`). Lemma 4.4 needs `L₁ ≥ 16` (with
+  `T = 8e^{L/8 - l}`, `η` decreases in `L` only for `L` larger than about 8); the note now says so.
+- **`log x ≥ 10^10`** (`AsymptoticQ`, `TailQ`): as Prop. 4.3, with Lemma 4.2 for `a*_n`.
+- **Numerics** (`QRH/Num/`), for the certificate of the note (`scripts/qrh_cert/`: 10 parameter
+  sets, 52 intervals covering `85 log 10 ≤ log x ≤ 10^10`, 432 pairs `(N, δ)`). As for Theorem 1.1,
+  the model quantities are recomputed from the primes, not taken from the certificate:
+  - `S*` (`CoefQ`, `FastI`, `ConvexityQ`, `SmallQ`, `TrigQ`, `BinsQ`, `TailQ`, `SBoundQ`): one file per
+    pair, `Data/S/P<d>_<k>.lean` (`scripts/gen_qrh_s.py`); the primes up to `2·10^7` through the 502
+    bins of `Numerics/PrimeTable`, Lemma 3.4 (iii) beyond.
+  - `σ̃*` and `G*(±1)`, `G*(±λ)` (`BigQ`, `SigQ`, `GQ`): `Data/M/Q<d>_<k>.lean`, 411 files
+    (`scripts/gen_qrh_m.py`). In `G*`, the primes `p < 1000` with `p² ≥ N` go with the larger ones
+    into Lemma 3.4 (i); for the others, moments where these beat `e^{|λ| ∑_j a*_{p^j}}`, and
+    otherwise `e^{λ B_p}` with `B_p ≥ max Y*_p` for `λ > 0`, `e^{|λ| ∑_j a*_{p^j}}` for `λ < 0`. The
+    22 pairs with `N < 1000` check `σ̃*` and `G*` against their certificate with one end of the bins
+    added (`NoBigQ.lean`): `SCertQ.bigOk` looks at the last end, and they have none.
+  - The bound `G` of Lemma 4.4 (`GBoundQ`, `GSoundQ`, `GSoundQK`, `PieceSpecQ`, `GIntervalQ`):
+    `Data/G/Set<i>.lean` and `Chain.lean` (`scripts/gen_qrh_g.py`, with the reference
+    `scripts/gboundq_ref.py`). Largest `G log L₁/L₁` on the three chains (`c = 0.2`, `0.1`, `0.05`):
+    `0.197408`, `0.098680`, `0.049486`.
+  - Cost (5 December, 2 cores, 8 GB): about 12 core-hours for `Data/S` (at most 8 minutes per file),
+    6 for `Data/M` (at most 6 minutes), and 3 s to 3 minutes per set in `Data/G`; at most 6.2 GB
+    (`Set9`). `#print axioms theorem_1_2_of`: `propext`, `Classical.choice`, `Quot.sound`.

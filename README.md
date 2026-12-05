@@ -11,5 +11,7 @@ pinned as in IEANTN. See `PORTING.md` and `STATUS.md`.
 
 The library `MertensNote` (not in the default targets) has the Lean statements for formalizing
 *Explicit bounds for the Mertens function under the Riemann hypothesis* (Claude, 27 November 2026):
-Theorem 1.1, the classical inputs, and the note's numbered results. See `MertensNote/BLUEPRINT.md`.
-Build it with `lake build MertensNote`.
+Theorem 1.1, the classical inputs, and the note's numbered results, and their proofs; also
+Theorem 1.2, the bound under QRH(7/8) (`MertensNote/QRH/`). See `MertensNote/BLUEPRINT.md`.
+Build it with `lake build MertensNote`; the kernel checks of the numerics take many hours (those
+for Theorem 1.2 alone about 18 core-hours).
