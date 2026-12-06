@@ -47,6 +47,10 @@ proof of Theorem 1.2.
    - IEANTN's job runs on GitHub's `ubuntu-latest` with `timeout-minutes` at most 360
      (`.github/workflows/verify.yml`).
    - `scripts/verify-comparator.sh` needs Linux with Landlock, and cargo, go, lake, python3.
+   - **Done 6 December 2026; results in `COMPARATOR_TIMINGS.md`.** Lean's replay is single-threaded
+     and costs about the kernel time of the closure (3.62 h for Theorem 1.1), so Theorem 1.1 does
+     not fit in one job either; aim for at most about 2 h of replay per node. The split of
+     Theorem 1.1 is still to be decided with Harald.
 2. **Theorem 1.1 as an IEANTN node.** Harald chooses the family name.
    - Conclusions (`def _ : Prop`) for (1.4) and (1.5), in Mathlib and IEANTN Vocabulary, importing
      the three conclusions above.
