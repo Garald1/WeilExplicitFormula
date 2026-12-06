@@ -28,8 +28,13 @@ proof of Theorem 1.2.
   `log x ≤ B = 2030443649883725/2^27`, the exact end of set 8; imports E1–E3) and `MertensBoundsUnderRH`
   (Theorem 1.1, (1.4) and (1.5); imports the two others and E1–E3). Estimated Lean replay: about 1.3–1.8 h,
   1.5 h and 1.1 h. `IEANTN.mertens` is added to Vocabulary (`IEANTN/Vocabulary/Mertens.lean`).
-  - The work is on the branch `mertens-bounds-under-rh` of IEANTN (fork `Garald1/ieantn`, if pushed);
-    `ieantn.py check` passes. Solutions require this repository at the commit that added these files.
+  - The work is on the branch `mertens-bounds-under-rh` of the fork `Garald1/ieantn` (pushed, no pull
+    request). The solutions require this repository at `8cfcab3`; all three build there, and
+    `ieantn.py check` and `ieantn.py progress` pass (every compared theorem proved, no `sorry`).
+  - Next: Comparator, through IEANTN's verification workflow (a maintainer dispatches it). Estimated
+    per job, at this machine's speed: build about 1–1.5 h on 4 cores, Lean replay as above, NanoDa up
+    to about the same again spread over 4 threads; peak memory near 6 GB for NanoDa and more for
+    Comparator's own replay (16 GB on the runner).
   - **No pull request yet**: IEANTN takes only results tied to published or preprint literature, and
     the note is not public. Harald decides when.
 - **The note** (`mertens_note_qrh.tex` of 6 December, with Harald) has the new Theorem 1.1, Table 2 with
