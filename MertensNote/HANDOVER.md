@@ -3,7 +3,34 @@
 For the next session (another account). Written at the end of the session that finished the Lean
 proof of Theorem 1.2.
 
-## State
+## Update, 6 December 2026 (read this first)
+
+- **Theorem 1.1 is restated** (Harald, 6 December): under RH, (1.4) with `c = 0.877` for `x ≥ 10^14`,
+  `c = 0.75` for `x ≥ 10^23`, `c = 0.5` for `x ≥ 10^73`, and (1.5) as before. 10^14 is where a Rocq
+  check of `M(x)` by others is to end; the old six clauses stay in Table 2 of the note.
+  - Lean: `StatementV2.lean` (`theorem_1_1_v2`, `table_2`, `theorem_1_1_v2_low`, `theorem_1_1_v2_mid`,
+    `logEndMid`); proofs in `TheoremOneOneLow.lean` (sets 0–5 + decades 14, 15, 23–27),
+    `TheoremOneOneParts.lean` (Mid: sets 6–8; Main: sets 9–14, Prop. 4.3 and the assembly, no import
+    of the sets 0–5 or decade data) and `TheoremOneOne.lean` (`theorem_1_1_v2_of`, `table_2_of`, and the
+    old `theorem_1_1_of`). Standard axioms only.
+  - **`Statement.lean` is frozen too**: about 1600 modules import it, all numerics data included, so
+    editing it rebuilds everything (~25 core-hours). New statements go in new files.
+- **Step 1 is done** (`COMPARATOR_TIMINGS.md`). Lean's replay is single-threaded and costs about the
+  kernel time of the closure; aim for at most ~2 h of replay per node.
+- **Step 2, three IEANTN nodes** (names chosen by Harald): `MertensBoundsUnderRH_low` (Theorem 1.1 for
+  `x ≤ 10^219`; imports E2, E3), `MertensBoundsUnderRH_mid` (`c = 1/2` for `10^219 ≤ x`,
+  `log x ≤ B = 2030443649883725/2^27`, the exact end of set 8; imports E1–E3) and `MertensBoundsUnderRH`
+  (Theorem 1.1, (1.4) and (1.5); imports the two others and E1–E3). Estimated Lean replay: about 1.3–1.8 h,
+  1.5 h and 1.1 h. `IEANTN.mertens` is added to Vocabulary (`IEANTN/Vocabulary/Mertens.lean`).
+  - The work is on the branch `mertens-bounds-under-rh` of IEANTN (fork `Garald1/ieantn`, if pushed);
+    `ieantn.py check` passes. Solutions require this repository at the commit that added these files.
+  - **No pull request yet**: IEANTN takes only results tied to published or preprint literature, and
+    the note is not public. Harald decides when.
+- **The note** (`mertens_note_qrh.tex` of 6 December, with Harald) has the new Theorem 1.1, Table 2 with
+  all clauses, the decade certificate in §4.2 and §5.5 updated; red placeholders for the Rocq check to
+  10^14 (authors, reference), the FFT-and-interpolation threshold, and the commit in §5.5.
+
+## State (5 December)
 
 - **The note** (*Explicit bounds for the Mertens function under the Riemann hypothesis*, by
   Claude): the latest source is `mertens_note_qrh.tex` of 5 December 2026, which Harald has. It is

@@ -730,3 +730,11 @@ and Lemmas 3.2, 3.4 (i), Prop. 3.3, (4.2), Lemma 4.4 under QRH(7/8)). The proofs
   - Cost (5 December, 2 cores, 8 GB): about 12 core-hours for `Data/S` (at most 8 minutes per file),
     6 for `Data/M` (at most 6 minutes), and 3 s to 3 minutes per set in `Data/G`; at most 6.2 GB
     (`Set9`). `#print axioms theorem_1_2_of`: `propext`, `Classical.choice`, `Quot.sound`.
+
+**Done (6 December): Theorem 1.1 restated (`theorem_1_1_v2`, `StatementV2.lean`).** Under RH, (1.4) with
+`c = 0.877` from `10^14`, `0.75` from `10^23`, `0.5` from `10^73`: `theorem_1_1_v2_of` in `TheoremOneOne.lean`,
+from E1–E3, assembled from `theorem_1_1_v2_low_of` (`TheoremOneOneLow.lean`: `theorem_1_1_low` and the
+decades 14, 15, 23–27 of `theorem_1_1_decades`), `theorem_1_1_v2_mid_of` and `theorem_1_1_v2_of_parts`
+(`TheoremOneOneParts.lean`). The column "with averaging" of Table 2 (eight clauses) is `table_2_of`. These are
+the IEANTN nodes `MertensBoundsUnderRH_low`, `MertensBoundsUnderRH_mid` and `MertensBoundsUnderRH`.
+

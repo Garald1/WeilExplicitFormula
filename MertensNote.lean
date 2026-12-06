@@ -103,6 +103,9 @@ import MertensNote.Numerics.TabData.T6_6
 import MertensNote.Numerics.ModelLData.MM07s
 import MertensNote.Numerics.AvData6.Set6
 import MertensNote.Numerics.AvLData78.Chain
+import MertensNote.StatementV2
+import MertensNote.TheoremOneOneParts
+import MertensNote.TheoremOneOneLow
 import MertensNote.TheoremOneOne
 import MertensNote.QRH.Prop26
 import MertensNote.QRH.NewmanQ
