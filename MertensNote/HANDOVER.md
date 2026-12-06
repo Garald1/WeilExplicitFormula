@@ -15,6 +15,12 @@ proof of Theorem 1.2.
     old `theorem_1_1_of`). Standard axioms only.
   - **`Statement.lean` is frozen too**: about 1600 modules import it, all numerics data included, so
     editing it rebuilds everything (~25 core-hours). New statements go in new files.
+- **The copies of IEANTN's zeta vocabulary are renamed** (Harald's go-ahead, 6 December):
+  `IEANTNZeta.lean` now declares them in namespace `MertensNote.ZetaVocab` instead of `IEANTN`, and
+  the seven files that opened `IEANTN` open `MertensNote.ZetaVocab`. In namespace `IEANTN` they
+  clashed with IEANTN's Vocabulary in the node solutions. This rebuilt everything downstream; the
+  Theorem 1.1 closure was rebuilt here, **the QRH data (`QRH/Num/Data`, ~18 core-hours) was not and is
+  stale in this workspace**. Rebuild it before any local work on Theorem 1.2.
 - **Step 1 is done** (`COMPARATOR_TIMINGS.md`). Lean's replay is single-threaded and costs about the
   kernel time of the closure; aim for at most ~2 h of replay per node.
 - **Step 2, three IEANTN nodes** (names chosen by Harald): `MertensBoundsUnderRH_low` (Theorem 1.1 for
@@ -120,7 +126,7 @@ proof of Theorem 1.2.
   - Push to `mertens-note` only, never to `main`.
   - No pull requests or issues on other people's repositories without Harald's go-ahead.
 - **Frozen files:** do not change `MertensNote/QRH/Num/{SBoundQ,BigQ,SigQ,GQ}.lean` or anything they
-  import. The 843 data modules depend on them, and rebuilding takes about 18 core-hours. New code
+  import (that includes `Statement.lean`, `Results.lean`, `Inputs.lean` and `IEANTNZeta.lean`). The 843 data modules depend on them, and rebuilding takes about 18 core-hours. New code
   goes in new files.
 - **Lean:**
   - `decide +kernel`, never `native_decide`.

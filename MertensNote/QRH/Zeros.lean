@@ -18,7 +18,7 @@ import MertensNote.Proofs.Ineq26Proof
 * Under QRH(7/8), every non-trivial zero has `1/8 ≤ Re ρ ≤ 7/8`.
 -/
 
-open Real Complex Filter Topology Set IEANTN
+open Real Complex Filter Topology Set MertensNote.ZetaVocab
 open scoped ComplexConjugate
 
 noncomputable section

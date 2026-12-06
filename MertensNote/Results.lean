@@ -24,7 +24,7 @@ Each `def … : Prop` is a statement; the proofs come later. Where a statement d
 its docstring says so.
 -/
 
-open Real Complex MeasureTheory IEANTN
+open Real Complex MeasureTheory MertensNote.ZetaVocab
 
 namespace MertensNote
 

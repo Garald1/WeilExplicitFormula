@@ -22,7 +22,7 @@ where `w̃ = m̃ - g` and, on `ℝ`, `w̃ = f ∗ S_η` (`wRQ`). The proof is th
   computation of the `Γ`-terms in `integral_mR_digamma` uses nothing else (`integral_digamma_of`).
 -/
 
-open Real MeasureTheory Filter Topology Set FourierTransform IEANTN
+open Real MeasureTheory Filter Topology Set FourierTransform MertensNote.ZetaVocab
 open Complex (I)
 
 noncomputable section

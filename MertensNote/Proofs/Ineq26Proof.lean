@@ -22,7 +22,7 @@ E3 applied to `F(x) = e^{2πitx} m̂(x)`, under RH:
 library cannot be imported here).
 -/
 
-open Real MeasureTheory Filter Topology Set IEANTN
+open Real MeasureTheory Filter Topology Set MertensNote.ZetaVocab
 open Complex (I)
 
 namespace MertensNote

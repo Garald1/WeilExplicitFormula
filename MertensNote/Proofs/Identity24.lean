@@ -25,7 +25,7 @@ of `ζ'/ζ` in paired form (E2, IEANTN's `ZetaHadamard.v1`, a hypothesis) and C1
 * the case `t = 0` follows by continuity in `t`.
 -/
 
-open Real MeasureTheory IEANTN Filter Topology
+open Real MeasureTheory MertensNote.ZetaVocab Filter Topology
 open Complex (I)
 
 namespace MertensNote

@@ -31,7 +31,7 @@ integrability it needs.
 `ψ` below is `Complex.digamma = Γ'/Γ`; `P_a(x) = a/(a² + x²)`.
 -/
 
-open Real Complex MeasureTheory IEANTN
+open Real Complex MeasureTheory MertensNote.ZetaVocab
 
 namespace MertensNote.Inputs
 

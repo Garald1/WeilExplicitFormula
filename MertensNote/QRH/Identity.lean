@@ -24,7 +24,7 @@ Here, for `3/8 < b < b'` and `t ≠ 0` (`s = 1/2 + b + it`, `s' = 1/2 + b' + it`
   as in `MertensNote/Proofs/Identity24.lean`.
 -/
 
-open Real MeasureTheory IEANTN Filter Topology Set
+open Real MeasureTheory MertensNote.ZetaVocab Filter Topology Set
 open Complex (I)
 open scoped ComplexConjugate
 

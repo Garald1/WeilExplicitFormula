@@ -12,13 +12,14 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 `zetaZeroes`, `zetaZeroesIn`, `zetaOrder` and `zetaZeroesSum`, with their docstrings, copied
 character for character
-from `IEANTN/Vocabulary/Zeta.lean` (teorth/IEANTN), under the same names in namespace `IEANTN`, so
-that the statements in `MertensNote` read exactly as they will in IEANTN. This package does not
-depend on IEANTN. When the statements move into IEANTN, delete this file and import
-`IEANTN.Vocabulary.Zeta` instead. Do not import this file together with IEANTN.
+from `IEANTN/Vocabulary/Zeta.lean` (teorth/IEANTN), under the same names but in namespace
+`MertensNote.ZetaVocab` (until 6 December 2026 they were in namespace `IEANTN`, which clashed with
+IEANTN's own Vocabulary in the solutions of the IEANTN nodes that apply this library). This package
+does not depend on IEANTN; the copies are definitionally equal to IEANTN's, so IEANTN's conclusions
+apply wherever the statements here are expected.
 -/
 
-namespace IEANTN
+namespace MertensNote.ZetaVocab
 
 /-- The zero set of `ζ`, as a subset of `ℂ`.  This includes the trivial zeroes at the negative
 even integers; restrict with `zeroesIn` when the intended set is the nontrivial zeroes. -/
@@ -48,4 +49,4 @@ zeroes, establish summability first, or restate in regularised form. -/
 noncomputable def zetaZeroesSum {α : Type*} [RCLike α] (I J : Set ℝ) (f : ℂ → α) : α :=
   ∑' ρ : zetaZeroesIn I J, f ρ * (zetaOrder ρ : ℤ)
 
-end IEANTN
+end MertensNote.ZetaVocab
